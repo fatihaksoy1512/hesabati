@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#0f766e">
+<title>حساباتي</title>
+<style>
+:root{--g:#0f766e;--bg:#f1f5f9;--c:#fff;--t:#0f172a;--m:#64748b;--r:#dc2626;--gr:#16a34a}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,"Segoe UI",Tahoma,sans-serif;background:var(--bg);color:var(--t);padding-bottom:76px}
+header{background:var(--g);color:#fff;padding:14px 16px;font-size:20px;font-weight:700}
+main{padding:12px;max-width:720px;margin:auto}
+.card{background:var(--c);border-radius:14px;padding:14px;margin-bottom:12px;box-shadow:0 1px 3px #0001}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1;min-width:120px}
+label{display:block;font-size:13px;color:var(--m);margin:8px 0 3px}
+input,select,textarea{width:100%;padding:11px;border:1px solid #cbd5e1;border-radius:10px;font-size:16px;font-family:inherit;background:#fff}
+button{padding:12px 16px;border:0;border-radius:10px;background:var(--g);color:#fff;font-size:16px;font-family:inherit;cursor:pointer}
+button.s{background:#e2e8f0;color:var(--t)}button.d{background:var(--r)}
+nav{position:fixed;bottom:0;left:0;right:0;background:#fff;display:flex;border-top:1px solid #e2e8f0}
+nav button{flex:1;background:none;color:var(--m);border-radius:0;font-size:13px;padding:10px 2px}nav button.on{color:var(--g);font-weight:700}
+.big{font-size:26px;font-weight:700}.inc{color:var(--gr)}.exp{color:var(--r)}
+.tx{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid #f1f5f9}
+.tx small{color:var(--m);display:block}.bar{height:12px;border-radius:6px;background:var(--g);margin-top:4px}
+.seg{display:flex;gap:6px}.seg button{flex:1;background:#e2e8f0;color:var(--t)}.seg button.on{background:var(--g);color:#fff}
+.seg button.on.e{background:var(--r)}.seg button.on.i{background:var(--gr)}
+.note{font-size:13px;color:var(--m)}table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:6px;border-bottom:1px solid #e2e8f0;text-align:right}
+@media print{nav,header,.noprint{display:none}}
+</style></head><body>
+<header>حساباتي</header><main id="app"></main>
+<nav><button data-v="home">الرئيسية</button><button data-v="add">إضافة</button><button data-v="list">السجل</button><button data-v="rep">التقارير</button><button data-v="set">الإعدادات</button></nav>
+<script>
+const CATS=['طعام','بقالة','مواصلات','بنزين','إيجار','فواتير','صحة','تعليم','ملابس','ترفيه','أخرى'];
+const ICATS=['راتب','دخل إضافي','هدية','أخرى'];
+const PAY=['بطاقة','نقدي','تحويل'];
+const CUR=['TRY','USD'];
+const SYM={TRY:'ل.ت',USD:'$'};
+const $=s=>document.querySelector(s);
+let DB=JSON.parse(localStorage.getItem('hes_db')||'{"tx":[]}');
+let ST=JSON.parse(localStorage.getItem('hes_st')||'{"key":"","model":"gemini-3.5-flash"}');
+const save=()=>localStorage.setItem('hes_db',JSON.stringify(DB));
+const saveSt=()=>localStorage.setItem('hes_st',JSON.stringify(ST));
+const today=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
+const fmt=n=>Number(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let view='home',draft=null,month=today().slice(0,7);
+function nav(v){view=v;document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v==v));render()}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{if(b.dataset.v=='add')draft=null;nav(b.dataset.v)});
+function sums(list){const r={};list.forEach(t=>{r[t.cur]=r[t.cur]||{i:0,e:0};r[t.cur][t.type=='i'?'i':'e']+=+t.amount});return r}
+function sumHtml(s){const k=Object.keys(s);if(!k.length)return '<p class="note">لا توجد حركات.</p>';return k.map(c=>`<div class="card"><b>${c}</b><div class="row"><div>دخل<div class="big inc">${fmt(s[c].i)}</div></div><div>مصروف<div class="big exp">${fmt(s[c].e)}</div></div><div>الصافي<div class="big">${fmt(s[c].i-s[c].e)}</div></div></div></div>`).join('')}
+function monthTx(m){return DB.tx.filter(t=>t.date.startsWith(m)).sort((a,b)=>b.date.localeCompare(a.date))}
+function byCat(list,cur){const r={};list.filter(t=>t.type=='e'&&t.cur==cur).forEach(t=>r[t.cat]=(r[t.cat]||0)+ +t.amount);return Object.entries(r).sort((a,b)=>b[1]-a[1])}
+function catChart(list,cur){const d=byCat(list,cur);if(!d.length)return '';const mx=d[0][1];const tot=d.reduce((a,x)=>a+x[1],0);
+return `<div class="card"><b>المصروفات حسب الفئة (${cur})</b>`+d.map(([c,v])=>`<div style="margin-top:8px"><div class="row" style="justify-content:space-between"><span>${esc(c)}</span><span>${fmt(v)} (${Math.round(v/tot*100)}%)</span></div><div class="bar" style="width:${Math.max(3,v/mx*100)}%"></div></div>`).join('')+'</div>'}
+function monthPick(){return `<div class="card noprint"><label>الشهر</label><input type="month" value="${month}" onchange="month=this.value;render()"></div>`}
+function txRow(t){return `<div class="tx" onclick="edit('${t.id}')"><div>${esc(t.merchant||t.cat)}<small>${t.date} · ${esc(t.cat)} · ${esc(t.pay||'')}</small></div><div class="${t.type=='i'?'inc':'exp'}">${t.type=='i'?'+':'-'}${fmt(t.amount)} ${t.cur}</div></div>`}
+function render(){const a=$('#app');
+ if(view=='home'){const l=monthTx(month);a.innerHTML=monthPick()+sumHtml(sums(l))+CUR.map(c=>catChart(l,c)).join('')+`<div class="card"><b>آخر الحركات</b>${l.slice(0,5).map(txRow).join('')||'<p class="note">ابدأ بالإضافة.</p>'}</div>`}
+ else if(view=='add')addView(a);
+ else if(view=='list'){const l=monthTx(month);a.innerHTML=monthPick()+`<div class="card">${l.map(txRow).join('')||'<p class="note">لا توجد حركات.</p>'}</div>`}
+ else if(view=='rep')repView(a);
+ else setView(a)}
+function addView(a){const d=draft||{type:'e',date:today(),cur:'TRY',pay:'بطاقة',cat:'أخرى',amount:'',merchant:'',notes:''};draft=d;
+ const cats=d.type=='e'?CATS:ICATS;
+ a.innerHTML=`<div class="card"><div class="seg"><button class="e ${d.type=='e'?'on':''}" onclick="draft.type='e';draft.cat='أخرى';render()">مصروف</button><button class="i ${d.type=='i'?'on':''}" onclick="draft.type='i';draft.cat='أخرى';render()">دخل</button></div>
+ <div class="card" style="margin:10px 0 0;background:#f0fdfa"><b>قراءة فاتورة بالذكاء الاصطناعي</b><p class="note">صوّر الفاتورة أو اختر صورة، وبعدها راجع الأرقام قبل الحفظ.</p><input type="file" accept="image/*" id="img" onchange="scan(this.files[0])"><div id="scanst" class="note"></div></div>
+ <label>المبلغ</label><input id="f_amount" type="number" step="0.01" inputmode="decimal" value="${esc(d.amount)}">
+ <div class="row"><div><label>العملة</label><select id="f_cur">${CUR.map(c=>`<option ${c==d.cur?'selected':''}>${c}</option>`).join('')}</select></div>
+ <div><label>التاريخ</label><input id="f_date" type="date" value="${d.date}"></div></div>
+ <label>الجهة / البيان</label><input id="f_merchant" value="${esc(d.merchant)}">
+ <div class="row"><div><label>الفئة</label><select id="f_cat">${cats.map(c=>`<option ${c==d.cat?'selected':''}>${c}</option>`).join('')}</select></div>
+ <div><label>طريقة الدفع</label><select id="f_pay">${PAY.map(c=>`<option ${c==d.pay?'selected':''}>${c}</option>`).join('')}</select></div></div>
+ <label>ملاحظات</label><input id="f_notes" value="${esc(d.notes)}">
+ <div class="row" style="margin-top:14px"><button onclick="saveTx()">حفظ</button>${d.id?'<button class="d" onclick="delTx()">حذف</button>':''}</div></div>`}
+function readForm(){Object.assign(draft,{amount:$('#f_amount').value,cur:$('#f_cur').value,date:$('#f_date').value,merchant:$('#f_merchant').value,cat:$('#f_cat').value,pay:$('#f_pay').value,notes:$('#f_notes').value})}
+function saveTx(){readForm();if(!(+draft.amount>0))return alert('اكتب المبلغ');if(!draft.date)return alert('اكتب التاريخ');
+ if(draft.id){DB.tx=DB.tx.map(t=>t.id==draft.id?draft:t)}else{draft.id=Date.now().toString(36)+Math.random().toString(36).slice(2,5);DB.tx.push(draft)}
+ save();draft=null;month=DB.tx.slice(-1)[0].date.slice(0,7);nav('list')}
+function edit(id){draft={...DB.tx.find(t=>t.id==id)};nav('add')}
+function delTx(){if(confirm('حذف الحركة؟')){DB.tx=DB.tx.filter(t=>t.id!=draft.id);save();draft=null;nav('list')}}
+async function scan(file){if(!file)return;const st=$('#scanst');readForm();
+ if(!ST.key){st.textContent='ضع مفتاح Gemini في الإعدادات أولاً.';return}
+ st.textContent='جاري القراءة...';
+ try{const b64=await new Promise((res,rej)=>{const img=new Image();img.onload=()=>{const s=Math.min(1,1600/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=img.width*s;c.height=img.height*s;c.getContext('2d').drawImage(img,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',.85).split(',')[1])};img.onerror=rej;img.src=URL.createObjectURL(file)});
+ const prompt='Read this receipt/invoice. Return JSON only: {"amount":number total paid,"currency":"TRY"|"USD"|other,"date":"YYYY-MM-DD" or null,"merchant":string,"category":one of '+JSON.stringify(CATS)+',"notes":short string}. Use null when unsure. Do not guess numbers.';
+ const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(ST.model)+':generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':ST.key},body:JSON.stringify({contents:[{parts:[{text:prompt},{inline_data:{mime_type:'image/jpeg',data:b64}}]}],generationConfig:{responseMimeType:'application/json'}})});
+ if(!r.ok)throw new Error(r.status==429?'تجاوزت الحد المجاني، حاول لاحقاً':'خطأ '+r.status);
+ const j=await r.json();const o=JSON.parse(j.candidates[0].content.parts[0].text);
+ if(o.amount)draft.amount=o.amount;if(CUR.includes(o.currency))draft.cur=o.currency;if(o.date&&/^\d{4}-\d\d-\d\d$/.test(o.date))draft.date=o.date;
+ if(o.merchant)draft.merchant=o.merchant;if(CATS.includes(o.category))draft.cat=o.category;if(o.notes)draft.notes=o.notes;
+ render();$('#scanst').textContent='تمت القراءة. راجع الأرقام قبل الحفظ.'}catch(e){render();$('#scanst').textContent='تعذرت القراءة: '+e.message+'. أدخل البيانات يدوياً.'}}
+function repView(a){const l=monthTx(month);const s=sums(l);
+ let h=monthPick()+`<div class="card"><b>تقرير شهر ${month}</b><p class="note">عدد الحركات: ${l.length}</p></div>`+sumHtml(s);
+ CUR.forEach(c=>{const d=byCat(l,c);if(d.length)h+=`<div class="card"><b>تفصيل المصروفات (${c})</b><table><tr><th>الفئة</th><th>المبلغ</th></tr>${d.map(([k,v])=>`<tr><td>${esc(k)}</td><td>${fmt(v)}</td></tr>`).join('')}</table></div>`});
+ const months={};DB.tx.forEach(t=>{const m=t.date.slice(0,7);months[m]=months[m]||[];months[m].push(t)});
+ h+=`<div class="card"><b>مقارنة الأشهر</b><table><tr><th>الشهر</th><th>العملة</th><th>دخل</th><th>مصروف</th><th>صافي</th></tr>`+Object.keys(months).sort().reverse().flatMap(m=>Object.entries(sums(months[m])).map(([c,v])=>`<tr><td>${m}</td><td>${c}</td><td>${fmt(v.i)}</td><td>${fmt(v.e)}</td><td>${fmt(v.i-v.e)}</td></tr>`)).join('')+'</table></div>';
+ h+='<div class="row noprint"><button onclick="csv()">تصدير Excel/CSV</button><button class="s" onclick="window.print()">طباعة / PDF</button></div>';a.innerHTML=h}
+function dl(name,text,type){const b=new Blob([text],{type});const u=URL.createObjectURL(b);const x=document.createElement('a');x.href=u;x.download=name;x.click();setTimeout(()=>URL.revokeObjectURL(u),2000)}
+function csv(){const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';const rows=[['التاريخ','النوع','المبلغ','العملة','الجهة','الفئة','الدفع','ملاحظات']].concat(DB.tx.sort((a,b)=>a.date.localeCompare(b.date)).map(t=>[t.date,t.type=='i'?'دخل':'مصروف',t.amount,t.cur,t.merchant,t.cat,t.pay,t.notes]));
+ dl('hesabati-'+today()+'.csv','\ufeff'+rows.map(r=>r.map(q).join(',')).join('\n'),'text/csv')}
+function setView(a){a.innerHTML=`<div class="card"><b>مفتاح Gemini (للقراءة بالذكاء الاصطناعي)</b><p class="note">يُحفظ على هذا الجهاز فقط. الصور تُرسل إلى Google للقراءة، وفي النسخة المجانية قد تستخدمها Google لتحسين منتجاتها.</p><label>المفتاح</label><input id="k" type="password" value="${esc(ST.key)}"><label>النموذج</label><input id="mo" value="${esc(ST.model)}"><button style="margin-top:10px" onclick="ST.key=$('#k').value.trim();ST.model=$('#mo').value.trim();saveSt();alert('تم الحفظ')">حفظ</button></div>
+ <div class="card"><b>نسخة احتياطية</b><p class="note">البيانات على جهازك فقط. إن مسحت بيانات المتصفح تضيع، فاحفظ نسخة احتياطية بانتظام.</p><div class="row"><button onclick="dl('hesabati-backup-'+today()+'.json',JSON.stringify(DB),'application/json')">حفظ نسخة</button><button class="s" onclick="$('#rf').click()">استرجاع نسخة</button></div><input id="rf" type="file" accept=".json" hidden onchange="restore(this.files[0])"></div>`}
+async function restore(f){if(!f)return;try{const o=JSON.parse(await f.text());if(!Array.isArray(o.tx))throw 0;if(confirm('سيحل هذا محل البيانات الحالية ('+o.tx.length+' حركة). متابعة؟')){DB=o;save();alert('تم');nav('home')}}catch(e){alert('ملف غير صالح')}}
+if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js');
+nav('home');
+</script></body></html>
