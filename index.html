@@ -205,7 +205,7 @@ function saveTx(){readForm();if(!(+draft.amount>0))return alert(t_('needAmt'));i
  if(draft.id)DB.tx=DB.tx.map(t=>t.id==draft.id?draft:t);else{draft.id=Date.now().toString(36)+Math.random().toString(36).slice(2,5);DB.tx.push(draft)}
  save();enq(draft.id,'upsert',lastImg);lastImg=null;month=draft.date.slice(0,7);draft=null;scanMsg=null;nav('home')}
 function edit(id){draft={...DB.tx.find(t=>t.id==id)};scanMsg=null;nav('add')}
-function delTx(){if(confirm(t_('confDel'))){const did=draft.id;DB.tx=DB.tx.filter(t=>t.id!=did);save();enq(did,'delete');draft=null;nav('list')}}
+function delTx(){if(confirm(t_('confDel'))){const did=draft.id;DB.tx=DB.tx.filter(t=>t.id!=did);const T=tombs();if(!T.includes(did))T.push(did);saveTombs(T);save();enq(did,'delete');enqTomb();draft=null;nav('list')}}
 function shrink(file){return new Promise((res,rej)=>{const img=new Image();img.onload=()=>{const s=Math.min(1,1600/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=img.width*s;c.height=img.height*s;c.getContext('2d').drawImage(img,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',.85).split(',')[1])};img.onerror=rej;img.src=URL.createObjectURL(file)})}
 async function scan(file){
  if(!ST.key){scanMsg={k:'noKey',err:1};render();return}
@@ -243,16 +243,21 @@ let flushing=false;
 async function flush(){if(!syncOn()||flushing||!navigator.onLine)return;flushing=true;
  try{while(Q.length){const q=Q[0];setSync('syncing',Q.length);
   if(q.action=='delete')await call({action:'delete',id:q.id});
-  else{const t=DB.tx.find(x=>x.id==q.id);if(t){const j=await call({action:'upsert',id:q.id,tx:t,img:q.img,mime:'image/jpeg'});if(j.link&&j.link!=t.link){t.link=j.link;save()}}}
+  else{const t=q.id=='tombstones'?{id:'tombstones',date:'2026-01-01',type:'e',amount:0,cur:'TRY',merchant:'(sync)',cat:'أخرى',pay:'',notes:tombs().join('|')}:DB.tx.find(x=>x.id==q.id);if(t){const j=await call({action:'upsert',id:q.id,tx:t,img:q.img,mime:'image/jpeg'});if(j.link&&j.link!=t.link){t.link=j.link;save()}}}
   Q.shift();saveQ()}
   setSync('synced')}catch(e){setSync('syncWait',Q.length)}
  flushing=false}
+function tombs(){try{return JSON.parse(localStorage.getItem('hes_tomb')||'[]')}catch(e){return[]}}
+function saveTombs(T){localStorage.setItem('hes_tomb',JSON.stringify(T.slice(-200)))}
+function enqTomb(){Q=Q.filter(q=>q.id!='tombstones');Q.push({id:'tombstones',action:'upsert',img:null});saveQ()}
 async function pull(){if(!syncOn()||!navigator.onLine)return;
  try{const u=ST.sync.u+(ST.sync.u.includes('?')?'&':'?')+'token='+encodeURIComponent(ST.sync.t);const r=await fetch(u);const j=await r.json();if(!j.ok)throw 0;
-  const have=new Set(DB.tx.map(t=>t.id)),rem=new Set(j.rows.map(t=>t.id));let n=0;
-  j.rows.forEach(t=>{if(!t.id)return;const pend=Q.some(q=>q.id==t.id);if(!have.has(t.id)){if(!Q.some(q=>q.id==t.id&&q.action=='delete')){DB.tx.push(t);n++}}else if(!pend){const i=DB.tx.findIndex(x=>x.id==t.id);if(JSON.stringify(DB.tx[i])!==JSON.stringify(t)){DB.tx[i]=t;n++}}});
+  const tr=j.rows.find(t=>t.id=='tombstones');if(tr){const ex=new Set(tombs());String(tr.notes||'').split('|').filter(Boolean).forEach(x=>ex.add(x));saveTombs([...ex])}
+  const del=new Set(tombs()),have=new Set(DB.tx.map(t=>t.id)),rem=new Set(j.rows.map(t=>t.id));let n=0;
+  const before=DB.tx.length;DB.tx=DB.tx.filter(t=>!del.has(t.id)||Q.some(q=>q.id==t.id));if(DB.tx.length!=before)n++;
+  j.rows.forEach(t=>{if(!t.id||t.id=='tombstones'||del.has(t.id))return;const pend=Q.some(q=>q.id==t.id);if(!have.has(t.id)){if(!Q.some(q=>q.id==t.id&&q.action=='delete')){DB.tx.push(t);n++}}else if(!pend){const i=DB.tx.findIndex(x=>x.id==t.id);if(JSON.stringify(DB.tx[i])!==JSON.stringify(t)){DB.tx[i]=t;n++}}});
   DB.tx.forEach(t=>{if(!rem.has(t.id)&&!Q.some(q=>q.id==t.id))Q.push({id:t.id,action:'upsert',img:null})});
-  saveQ();if(n){save();render()}await flush();if(!Q.length)setSync('synced')}catch(e){setSync('syncFail')}}
+  saveQ();save();if(n)render();await flush();if(!Q.length)setSync('synced')}catch(e){setSync('syncFail')}}
 function doCfg(){const m=location.hash.match(/^#cfg=(.+)$/);if(!m)return false;try{let b=m[1].replace(/-/g,'+').replace(/_/g,'/');b+='='.repeat((4-b.length%4)%4);const o=JSON.parse(decodeURIComponent(escape(atob(b))));ST.sync={u:o.u,t:o.t};saveSt();history.replaceState(null,'',location.pathname);setTimeout(()=>{pull();alert(t_('cfgOk'))},300);return true}catch(e){alert(t_('cfgBad'));return false}}
 window.addEventListener('online',()=>{flush()});
 async function doImport(){const m=location.hash.match(/^#imp=(.+)$/);if(!m)return;try{let b=m[1].replace(/-/g,'+').replace(/_/g,'/');b+='='.repeat((4-b.length%4)%4);const bin=Uint8Array.from(atob(b),c=>c.charCodeAt(0));const ds=new DecompressionStream('deflate-raw');const txt=await new Response(new Blob([bin]).stream().pipeThrough(ds)).text();const arr=JSON.parse(txt);const have=new Set(DB.tx.map(t=>t.id));let n=0,last='';arr.forEach(t=>{if(!have.has(t.id)){DB.tx.push(t);n++}if(t.date>last)last=t.date});save();if(last)month=last.slice(0,7);history.replaceState(null,'',location.pathname);view='home';render();setTimeout(()=>alert(t_('impOk',{n})),300)}catch(e){alert(t_('impBad'))}}
