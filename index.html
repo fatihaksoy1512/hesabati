@@ -215,7 +215,7 @@ async function scan(file){
  const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(ST.model)+':generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':ST.key},body:JSON.stringify({contents:[{parts:[{text:prompt},{inline_data:{mime_type:'image/jpeg',data:b64}}]}],generationConfig:{responseMimeType:'application/json'}})});
  if(!r.ok){let m='';try{m=(await r.json()).error.message}catch(e){}throw new Error(r.status==429?'#RATE':r.status+' '+m.slice(0,120))}
  const j=await r.json();let o=JSON.parse(j.candidates[0].content.parts[0].text);if(Array.isArray(o))o=o[0];
- readForm();if(+o.amount)draft.amount=o.amount;if(CUR.includes(o.currency))draft.cur=o.currency;if(o.date&&/^\d{4}-\d\d-\d\d$/.test(o.date))draft.date=o.date;
+ readForm();if(+o.amount)draft.amount=o.amount;if(CUR.includes(o.currency))draft.cur=o.currency;
  if(o.merchant)draft.merchant=o.merchant;if(draft.type=='e'&&CATS[o.category])draft.cat=o.category;if(o.notes)draft.notes=o.notes;
  scanMsg={k:'readOk'}}catch(e){scanMsg=e.message=='#RATE'?{k:'rate',err:1}:{k:'readFail',a:{e:e.message},err:1}}
  render()}
