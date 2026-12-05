@@ -242,7 +242,7 @@ async function call(body){const r=await fetch(ST.sync.u,{method:'POST',headers:{
 let flushing=false;
 async function flush(){if(!syncOn()||flushing||!navigator.onLine)return;flushing=true;
  try{while(Q.length){const q=Q[0];setSync('syncing',Q.length);
-  if(q.action=='delete')await call({action:'delete',id:q.id});
+  if(q.action=='delete')await call({action:'delete',id:q.id});else if(q.id!='tombstones'&&tombs().includes(q.id)){/*drop upsert of tombstoned row*/}
   else{const t=q.id=='tombstones'?{id:'tombstones',date:'2026-01-01',type:'e',amount:0,cur:'TRY',merchant:'(sync)',cat:'أخرى',pay:'',notes:tombs().join('|')}:DB.tx.find(x=>x.id==q.id);if(t){const j=await call({action:'upsert',id:q.id,tx:t,img:q.img,mime:'image/jpeg'});if(j.link&&j.link!=t.link){t.link=j.link;save()}}}
   Q.shift();saveQ()}
   setSync('synced')}catch(e){setSync('syncWait',Q.length)}
@@ -256,7 +256,7 @@ async function pull(){if(!syncOn()||!navigator.onLine)return;
   const del=new Set(tombs()),have=new Set(DB.tx.map(t=>t.id)),rem=new Set(j.rows.map(t=>t.id));let n=0;
   const before=DB.tx.length;DB.tx=DB.tx.filter(t=>!del.has(t.id)||Q.some(q=>q.id==t.id));if(DB.tx.length!=before)n++;
   j.rows.forEach(t=>{if(!t.id||t.id=='tombstones'||del.has(t.id))return;const pend=Q.some(q=>q.id==t.id);if(!have.has(t.id)){if(!Q.some(q=>q.id==t.id&&q.action=='delete')){DB.tx.push(t);n++}}else if(!pend){const i=DB.tx.findIndex(x=>x.id==t.id);if(JSON.stringify(DB.tx[i])!==JSON.stringify(t)){DB.tx[i]=t;n++}}});
-  DB.tx.forEach(t=>{if(!rem.has(t.id)&&!Q.some(q=>q.id==t.id))Q.push({id:t.id,action:'upsert',img:null})});
+  DB.tx.forEach(t=>{if(!rem.has(t.id)&&!del.has(t.id)&&!Q.some(q=>q.id==t.id))Q.push({id:t.id,action:'upsert',img:null})});
   saveQ();save();if(n)render();await flush();if(!Q.length)setSync('synced')}catch(e){setSync('syncFail')}}
 function doCfg(){const m=location.hash.match(/^#cfg=(.+)$/);if(!m)return false;try{let b=m[1].replace(/-/g,'+').replace(/_/g,'/');b+='='.repeat((4-b.length%4)%4);const o=JSON.parse(decodeURIComponent(escape(atob(b))));ST.sync={u:o.u,t:o.t};saveSt();history.replaceState(null,'',location.pathname);setTimeout(()=>{pull();alert(t_('cfgOk'))},300);return true}catch(e){alert(t_('cfgBad'));return false}}
 window.addEventListener('online',()=>{flush()});
