@@ -206,18 +206,40 @@ function saveTx(){readForm();if(!(+draft.amount>0))return alert(t_('needAmt'));i
  save();enq(draft.id,'upsert',lastImg);lastImg=null;month=draft.date.slice(0,7);draft=null;scanMsg=null;nav('home')}
 function edit(id){draft={...DB.tx.find(t=>t.id==id)};scanMsg=null;nav('add')}
 function delTx(){if(confirm(t_('confDel'))){const did=draft.id;DB.tx=DB.tx.filter(t=>t.id!=did);const T=tombs();if(!T.includes(did))T.push(did);saveTombs(T);save();enq(did,'delete');enqTomb();draft=null;nav('list')}}
-function shrink(file){return new Promise((res,rej)=>{const img=new Image();img.onload=()=>{const s=Math.min(1,1600/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=img.width*s;c.height=img.height*s;c.getContext('2d').drawImage(img,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',.85).split(',')[1])};img.onerror=rej;img.src=URL.createObjectURL(file)})}
+function loadImg(file){return new Promise((res,rej)=>{const img=new Image();img.onload=()=>res(img);img.onerror=rej;img.src=URL.createObjectURL(file)})}
+function drawTo(img,max){const s=Math.min(1,max/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);c.getContext('2d').drawImage(img,0,0,c.width,c.height);return c}
+function enhance(img){const c=drawTo(img,2200),x=c.getContext('2d'),d=x.getImageData(0,0,c.width,c.height),p=d.data,n=c.width*c.height,h=new Uint32Array(256);
+ for(let i=0;i<n;i++){const g=(p[i*4]*.299+p[i*4+1]*.587+p[i*4+2]*.114)|0;p[i*4]=g;h[g]++}
+ let lo=0,hi=255,a=0;const t1=n*.02,t2=n*.985;for(let v=0;v<256;v++){a+=h[v];if(a>=t1){lo=v;break}}a=0;for(let v=0;v<256;v++){a+=h[v];if(a>=t2){hi=v;break}}
+ if(hi-lo<40){lo=Math.max(0,lo-20);hi=Math.min(255,lo+80)}
+ for(let i=0;i<n;i++){let g=(p[i*4]-lo)/(hi-lo);g=g<0?0:g>1?1:g;g=Math.pow(g,1.6)*255;p[i*4]=p[i*4+1]=p[i*4+2]=g;p[i*4+3]=255}
+ x.putImageData(d,0,0);return c.toDataURL('image/jpeg',.92).split(',')[1]}
+async function shrink(file){const img=await loadImg(file);return {orig:drawTo(img,1800).toDataURL('image/jpeg',.88).split(',')[1],enh:enhance(img)}}
+const RPROMPT='You are reading a photo of a store receipt (usually Turkish: fiş, TOPLAM, TOPKDV, NAKİT, KREDİ KARTI, LT/LİTRE for fuel). The paper may be bent, tilted, faded or low-contrast, and a high-contrast grayscale copy is attached as the first image next to the original. Read carefully using both images. The amount is the final total paid (TOPLAM / TUTAR / GENEL TOPLAM), not the VAT (KDV) line and not a single item. For fuel, check litres x unit price = total. If the total is partly unreadable, compute it from quantity x unit price or from the item lines. Return JSON only: {"amount":number total paid,"currency":"TRY"|"USD"|other,"merchant":string,"category":one of '+JSON.stringify(Object.keys(CATS))+',"payment":"cash"|"card"|null,"qty":number|null,"unit_price":number|null,"notes":short string}. Turkish number format: 4.407,50 means 4407.50. NAKİT/NAKIT means cash; KREDİ KARTI/BANKA KARTI means card. Use null only when truly unreadable.';
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+async function callOnce(model,parts){const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(model)+':generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':ST.key},body:JSON.stringify({contents:[{parts}],generationConfig:{responseMimeType:'application/json',temperature:0}})});
+ if(!r.ok){let m='';try{m=(await r.json()).error.message}catch(e){}const e=new Error(r.status==429?'#RATE':r.status+' '+m.slice(0,120));e.st=r.status;throw e}
+ const j=await r.json();const tx=(j.candidates[0].content.parts.filter(p=>p.text).pop()||{}).text||'';let o=JSON.parse(tx.replace(/^```json|```$/g,'').trim());if(Array.isArray(o))o=o[0];return o}
+async function callG(parts){const ms=[ST.model,'gemini-2.5-flash','gemini-2.0-flash'].filter((m,i,A)=>m&&A.indexOf(m)==i);let last=null;
+ for(const m of ms){for(let k=0;k<4;k++){try{return await callOnce(m,parts)}catch(e){last=e;
+  if(e.st==404||e.st==400||e.st==403||e.st==401)break;
+  if(e.st&&![429,500,502,503,504].includes(e.st))throw e;
+  if(k<3)await sleep(1500*Math.pow(2,k)+Math.random()*500);else break}}}
+ throw last}
+function amt(o){let a=+o.amount;if(!a&&+o.qty&&+o.unit_price)a=Math.round(o.qty*o.unit_price*100)/100;return a}
 async function scan(file){
  if(!ST.key){scanMsg={k:'noKey',err:1};render();return}
  scanMsg={k:'reading'};render();
- try{const b64=await shrink(file);lastImg=b64;
- const prompt='Read this receipt/invoice. Return JSON only: {"amount":number total paid,"currency":"TRY"|"USD"|other,"date":"YYYY-MM-DD" or null,"merchant":string,"category":one of '+JSON.stringify(Object.keys(CATS))+',"notes":short string}. Use null when unsure. Do not guess numbers.';
- const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(ST.model)+':generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':ST.key},body:JSON.stringify({contents:[{parts:[{text:prompt},{inline_data:{mime_type:'image/jpeg',data:b64}}]}],generationConfig:{responseMimeType:'application/json'}})});
- if(!r.ok){let m='';try{m=(await r.json()).error.message}catch(e){}throw new Error(r.status==429?'#RATE':r.status+' '+m.slice(0,120))}
- const j=await r.json();let o=JSON.parse(j.candidates[0].content.parts[0].text);if(Array.isArray(o))o=o[0];
- readForm();if(+o.amount)draft.amount=o.amount;if(CUR.includes(o.currency))draft.cur=o.currency;
+ try{const im=await shrink(file);lastImg=im.orig;
+ const I=(d)=>({inline_data:{mime_type:'image/jpeg',data:d}});
+ let o=null,err=null;
+ for(const parts of [[{text:RPROMPT},I(im.enh),I(im.orig)],[{text:RPROMPT},I(im.enh)],[{text:RPROMPT},I(im.orig)]]){
+  try{const r=await callG(parts);if(amt(r)>0){o=r;break}o=o||r}catch(e){err=e;if(e.st==429||e.st==503||e.st==500||e.st==401||e.st==403)break}}
+ if(!o)throw err||new Error('empty');
+ readForm();const a=amt(o);if(a>0)draft.amount=a;if(CUR.includes(o.currency))draft.cur=o.currency;
  if(o.merchant)draft.merchant=o.merchant;if(draft.type=='e'&&CATS[o.category])draft.cat=o.category;if(o.notes)draft.notes=o.notes;
- scanMsg={k:'readOk'}}catch(e){scanMsg=e.message=='#RATE'?{k:'rate',err:1}:{k:'readFail',a:{e:e.message},err:1}}
+ if(draft.type=='e'){if(o.payment=='cash')draft.pay='نقدي';else if(o.payment=='card')draft.pay='بطاقة'}
+ scanMsg=a>0?{k:'readOk'}:{k:'readFail',a:{e:'no total'},err:1}}catch(e){scanMsg=e.message=='#RATE'?{k:'rate',err:1}:{k:'readFail',a:{e:e.message},err:1}}
  render()}
 function repView(a){setHead(t_('rep'),t_('repSub'));const l=inM(month);let h=monthBar();
  CUR.forEach(c=>{const inc=sum(l,c,'i'),exp=sum(l,c,'e');if(!inc&&!exp)return;const d=byCat(l,c);
