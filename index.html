@@ -207,16 +207,24 @@ function saveTx(){readForm();if(!(+draft.amount>0))return alert(t_('needAmt'));i
 function edit(id){draft={...DB.tx.find(t=>t.id==id)};scanMsg=null;nav('add')}
 function delTx(){if(confirm(t_('confDel'))){const did=draft.id;DB.tx=DB.tx.filter(t=>t.id!=did);const T=tombs();if(!T.includes(did))T.push(did);saveTombs(T);save();enq(did,'delete');enqTomb();draft=null;nav('list')}}
 function shrink(file){return new Promise((res,rej)=>{const img=new Image();img.onload=()=>{const s=Math.min(1,1600/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=img.width*s;c.height=img.height*s;c.getContext('2d').drawImage(img,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',.85).split(',')[1])};img.onerror=rej;img.src=URL.createObjectURL(file)})}
+const GFALLBACK=['gemini-3.5-flash-lite','gemini-3.6-flash'];
+async function gcall(mo,body){const ac=new AbortController();const to=setTimeout(()=>ac.abort(),18000);
+ try{const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(mo)+':generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':ST.key},body:body,signal:ac.signal});
+ if(!r.ok){let m='';try{m=(await r.json()).error.message}catch(e){}const er=new Error(r.status==429?'#RATE':r.status+' '+m.slice(0,120));er.status=r.status;throw er}
+ return await r.json()}catch(e){if(e.name=='AbortError'){const er=new Error('timeout');er.status=0;throw er}throw e}finally{clearTimeout(to)}}
+async function gscan(body){const ms=[ST.model].concat(GFALLBACK.filter(x=>x&&x!==ST.model));let le=null;
+ for(const mo of ms){try{return await gcall(mo,body)}catch(e){le=e;if(!e.status||e.status==429||e.status==404||e.status>=500)continue;throw e}}
+ throw le}
 async function scan(file){
  if(!ST.key){scanMsg={k:'noKey',err:1};render();return}
  scanMsg={k:'reading'};render();
  try{const b64=await shrink(file);lastImg=b64;
- const prompt='Read this receipt/invoice. Return JSON only: {"amount":number total paid,"currency":"TRY"|"USD"|other,"date":"YYYY-MM-DD" or null,"merchant":string,"category":one of '+JSON.stringify(Object.keys(CATS))+',"notes":short string}. Use null when unsure. Do not guess numbers.';
- const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(ST.model)+':generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':ST.key},body:JSON.stringify({contents:[{parts:[{text:prompt},{inline_data:{mime_type:'image/jpeg',data:b64}}]}],generationConfig:{responseMimeType:'application/json'}})});
- if(!r.ok){let m='';try{m=(await r.json()).error.message}catch(e){}throw new Error(r.status==429?'#RATE':r.status+' '+m.slice(0,120))}
- const j=await r.json();let o=JSON.parse(j.candidates[0].content.parts[0].text);if(Array.isArray(o))o=o[0];
+ const prompt='Read this receipt/invoice. Return JSON only: {"amount":number total paid,"currency":"TRY"|"USD"|other,"date":"YYYY-MM-DD" or null,"merchant":string,"category":one of '+JSON.stringify(Object.keys(CATS))+',"payment":"cash" if the receipt says NAKIT, "card" if it says KREDI KARTI, else null,"notes":short string}. Use null when unsure. Do not guess numbers.';
+ const body=JSON.stringify({contents:[{parts:[{text:prompt},{inline_data:{mime_type:'image/jpeg',data:b64}}]}],generationConfig:{responseMimeType:'application/json'}});
+ const j=await gscan(body);let o=JSON.parse(j.candidates[0].content.parts[0].text);if(Array.isArray(o))o=o[0];
  readForm();if(+o.amount)draft.amount=o.amount;if(CUR.includes(o.currency))draft.cur=o.currency;
  if(o.merchant)draft.merchant=o.merchant;if(draft.type=='e'&&CATS[o.category])draft.cat=o.category;if(o.notes)draft.notes=o.notes;
+ if(o.payment=='cash')draft.pay='نقدي';else if(o.payment=='card')draft.pay='بطاقة';
  scanMsg={k:'readOk'}}catch(e){scanMsg=e.message=='#RATE'?{k:'rate',err:1}:{k:'readFail',a:{e:e.message},err:1}}
  render()}
 function repView(a){setHead(t_('rep'),t_('repSub'));const l=inM(month);let h=monthBar();
