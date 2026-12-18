@@ -58,6 +58,9 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:9px 6px;b
 [dir=rtl] .lang{left:14px}[dir=ltr] .lang{right:14px}.lang{position:absolute;top:14px;display:flex;gap:4px;direction:ltr;background:#ffffff1f;border-radius:12px;padding:3px}.lang button{border:0;background:none;color:#fff;font-family:inherit;font-size:12px;font-weight:700;padding:6px 9px;border-radius:9px;opacity:.8}.lang button.on{background:#fff;color:var(--p);opacity:1}.top h1,.top p{padding-inline-end:120px}
 @media print{.lang{display:none}nav,.top,.noprint{display:none}main{margin:0}}
 .amr{display:flex;gap:8px;align-items:stretch}.amr input{flex:1;min-width:0}.cb{width:48px;border:0;border-radius:14px;background:#e8edf2;font-size:20px}
+table tr.lnk{cursor:pointer}table tr.lnk:active td{background:#f1f5f9}
+.chev{color:var(--m);margin-inline-start:6px;font-weight:700}[dir=rtl] .chev{display:inline-block;transform:scaleX(-1)}
+.cathead{display:flex;align-items:center;gap:12px}.cathead b{font-size:16px}.cathead .tot{font-weight:800;direction:ltr;margin-inline-start:auto;font-size:17px}
 </style></head><body>
 <input type="file" id="camIn" accept="image/*" capture="environment" hidden>
 <input type="file" id="galIn" accept="image/*" hidden>
@@ -74,7 +77,7 @@ byCat:`المصروفات حسب الفئة`,total:`الإجمالي`,noExp:`ل�
 listSub:`كل الحركات`,noTx:`لا توجد حركات في هذا الشهر`,amount:`المبلغ`,lblE:`البند`,lblI:`الصنف`,cam:`تصوير`,gal:`معرض`,cur:`العملة`,date:`التاريخ`,merchant:`الجهة / البيان`,pay:`الدفع`,notes:`ملاحظات`,
 receipt:`🧾 عرض الإيصال`,save:`حفظ`,del:`حذف الحركة`,needAmt:`اكتب المبلغ`,needDate:`اكتب التاريخ`,confDel:`حذف الحركة؟`,
 noKey:`ضع مفتاح Gemini في الإعدادات أولاً، ثم صوّر الفاتورة من جديد.`,reading:`⏳ جاري قراءة الفاتورة...`,rate:`تجاوزت الحد المجاني، حاول لاحقاً`,readFail:`تعذرت القراءة: {e}. يمكنك إدخال البيانات يدوياً.`,readOk:`✅ تمت القراءة. راجع الأرقام ثم اضغط حفظ.`,
-repSub:`تقرير شهري محاسبي`,totInc:`إجمالي الدخل`,totExp:`إجمالي المصروف`,net:`الصافي`,brk:`تفصيل المصروفات`,colCat:`الفئة`,colAmt:`المبلغ`,cmp:`مقارنة الأشهر`,colMonth:`الشهر`,colCur:`عملة`,colInc:`دخل`,colExp:`مصروف`,colNet:`صافي`,csvBtn:`📤 تصدير Excel/CSV`,prt:`🖨️ طباعة / PDF`,
+repSub:`تقرير شهري محاسبي`,totInc:`إجمالي الدخل`,totExp:`إجمالي المصروف`,net:`الصافي`,brk:`تفصيل المصروفات`,colCat:`الفئة`,colAmt:`المبلغ`,cmp:`مقارنة الأشهر`,colMonth:`الشهر`,colCur:`عملة`,colInc:`دخل`,colExp:`مصروف`,colNet:`صافي`,csvBtn:`📤 تصدير Excel/CSV`,prt:`🖨️ طباعة / PDF`,catTitle:`الحركات المسجلة تحت البند`,backRep:`↩ رجوع للتقرير`,noCat:`لا توجد حركات في هذا البند`,tapCat:`اضغط على أي بند لعرض حركاته`,
 csvH:['التاريخ','النوع','المبلغ','العملة','الجهة','الفئة','الدفع','ملاحظات'],
 setSub:`المفتاح والنسخ الاحتياطي`,keyH:`🔑 مفتاح Gemini`,keyNote:`يُحفظ على هذا الجهاز فقط. الصور تُرسل إلى Google للقراءة، وفي النسخة المجانية قد تستخدمها Google لتحسين منتجاتها.`,keyL:`المفتاح`,modelL:`النموذج`,saved:`تم الحفظ`,
 syncH:`☁️ مزامنة جوجل شيت`,syncOff:`غير مفعّلة. افتح رابط الإعداد الذي أُرسل لك.`,syncOnT:`مفعّلة`,syncNow:`مزامنة الآن`,stop:`إيقاف`,stopC:`إيقاف المزامنة؟`,syncing:`☁️ جاري المزامنة... ({n})`,synced:`☁️ تمت المزامنة ✓`,syncWait:`☁️ بانتظار الاتصال ({n})`,syncFail:`☁️ تعذر الاتصال`,cfgOk:`تم تفعيل المزامنة مع جوجل شيت`,cfgBad:`رابط الإعداد غير صالح`,
@@ -90,7 +93,7 @@ byCat:`Expenses by category`,total:`Total`,noExp:`No expenses this month`,last6:
 listSub:`All transactions`,noTx:`No transactions this month`,amount:`Amount`,lblE:`Category`,lblI:`Category`,cam:`Take photo`,gal:`Gallery`,cur:`Currency`,date:`Date`,merchant:`Merchant / Description`,pay:`Payment`,notes:`Notes`,
 receipt:`🧾 View receipt`,save:`Save`,del:`Delete transaction`,needAmt:`Enter the amount`,needDate:`Enter the date`,confDel:`Delete this transaction?`,
 noKey:`Add your Gemini key in Settings first, then photograph the receipt again.`,reading:`⏳ Reading the receipt...`,rate:`You have reached the free limit. Try again later.`,readFail:`Could not read the receipt: {e}. You can enter the details manually.`,readOk:`✅ Receipt read. Check the numbers, then tap Save.`,
-repSub:`Monthly accounting report`,totInc:`Total income`,totExp:`Total expenses`,net:`Net`,brk:`Expense breakdown`,colCat:`Category`,colAmt:`Amount`,cmp:`Month comparison`,colMonth:`Month`,colCur:`Currency`,colInc:`Income`,colExp:`Expenses`,colNet:`Net`,csvBtn:`📤 Export Excel/CSV`,prt:`🖨️ Print / PDF`,
+repSub:`Monthly accounting report`,totInc:`Total income`,totExp:`Total expenses`,net:`Net`,brk:`Expense breakdown`,colCat:`Category`,colAmt:`Amount`,cmp:`Month comparison`,colMonth:`Month`,colCur:`Currency`,colInc:`Income`,colExp:`Expenses`,colNet:`Net`,csvBtn:`📤 Export Excel/CSV`,prt:`🖨️ Print / PDF`,catTitle:`Entries in this category`,backRep:`↩ Back to report`,noCat:`No entries in this category`,tapCat:`Tap a category to see its entries`,
 csvH:['Date','Type','Amount','Currency','Merchant','Category','Payment','Notes'],
 setSub:`Key and backup`,keyH:`🔑 Gemini key`,keyNote:`Saved on this device only. Photos are sent to Google to be read, and on the free tier Google may use them to improve its products.`,keyL:`Key`,modelL:`Model`,saved:`Saved`,
 syncH:`☁️ Google Sheets sync`,syncOff:`Not enabled. Open the setup link you were sent.`,syncOnT:`Enabled`,syncNow:`Sync now`,stop:`Stop`,stopC:`Stop syncing?`,syncing:`☁️ Syncing... ({n})`,synced:`☁️ Synced ✓`,syncWait:`☁️ Waiting for connection ({n})`,syncFail:`☁️ Could not connect`,cfgOk:`Google Sheets sync is enabled`,cfgBad:`Invalid setup link`,
@@ -107,7 +110,7 @@ byCat:`Kategoriye göre giderler`,total:`Toplam`,noExp:`Bu ay gider yok`,last6:`
 listSub:`Tüm işlemler`,noTx:`Bu ay işlem yok`,amount:`Tutar`,lblE:`Kategori`,lblI:`Kategori`,cam:`Fotoğraf çek`,gal:`Galeri`,cur:`Para birimi`,date:`Tarih`,merchant:`İşyeri / Açıklama`,pay:`Ödeme`,notes:`Notlar`,
 receipt:`🧾 Fişi görüntüle`,save:`Kaydet`,del:`İşlemi sil`,needAmt:`Tutarı girin`,needDate:`Tarihi girin`,confDel:`Bu işlem silinsin mi?`,
 noKey:`Önce Ayarlar'a Gemini anahtarınızı girin, sonra fişin fotoğrafını yeniden çekin.`,reading:`⏳ Fiş okunuyor...`,rate:`Ücretsiz sınıra ulaştınız. Daha sonra tekrar deneyin.`,readFail:`Fiş okunamadı: {e}. Bilgileri elle girebilirsiniz.`,readOk:`✅ Fiş okundu. Rakamları kontrol edip Kaydet'e dokunun.`,
-repSub:`Aylık muhasebe raporu`,totInc:`Toplam gelir`,totExp:`Toplam gider`,net:`Net`,brk:`Gider dağılımı`,colCat:`Kategori`,colAmt:`Tutar`,cmp:`Aylık karşılaştırma`,colMonth:`Ay`,colCur:`Para birimi`,colInc:`Gelir`,colExp:`Gider`,colNet:`Net`,csvBtn:`📤 Excel/CSV'ye aktar`,prt:`🖨️ Yazdır / PDF`,
+repSub:`Aylık muhasebe raporu`,totInc:`Toplam gelir`,totExp:`Toplam gider`,net:`Net`,brk:`Gider dağılımı`,colCat:`Kategori`,colAmt:`Tutar`,cmp:`Aylık karşılaştırma`,colMonth:`Ay`,colCur:`Para birimi`,colInc:`Gelir`,colExp:`Gider`,colNet:`Net`,csvBtn:`📤 Excel/CSV'ye aktar`,prt:`🖨️ Yazdır / PDF`,catTitle:`Bu kategorideki işlemler`,backRep:`↩ Raporlara dön`,noCat:`Bu kategoride işlem yok`,tapCat:`İşlemleri görmek için bir kategoriye dokunun`,
 csvH:['Tarih','Tür','Tutar','Para birimi','İşyeri','Kategori','Ödeme','Notlar'],
 setSub:`Anahtar ve yedekleme`,keyH:`🔑 Gemini anahtarı`,keyNote:`Yalnızca bu cihazda saklanır. Fotoğraflar okunmak üzere Google'a gönderilir; ücretsiz sürümde Google bunları ürünlerini geliştirmek için kullanabilir.`,keyL:`Anahtar`,modelL:`Model`,saved:`Kaydedildi`,
 syncH:`☁️ Google E-Tablolar senkronizasyonu`,syncOff:`Etkin değil. Size gönderilen kurulum bağlantısını açın.`,syncOnT:`Etkin`,syncNow:`Şimdi senkronize et`,stop:`Durdur`,stopC:`Senkronizasyon durdurulsun mu?`,syncing:`☁️ Senkronize ediliyor... ({n})`,synced:`☁️ Senkronize edildi ✓`,syncWait:`☁️ Bağlantı bekleniyor ({n})`,syncFail:`☁️ Bağlanılamadı`,cfgOk:`Google E-Tablolar senkronizasyonu etkinleştirildi`,cfgBad:`Kurulum bağlantısı geçersiz`,
@@ -136,7 +139,7 @@ const today=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4)
 const fmt=n=>Number(n).toLocaleString(I18[LG()].loc,{minimumFractionDigits:2,maximumFractionDigits:2});
 const fmt0=n=>Number(n).toLocaleString(I18[LG()].loc,{maximumFractionDigits:0});
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-let view='home',draft=null,month=today().slice(0,7),hcur='TRY',scanMsg=null;
+let view='home',draft=null,month=today().slice(0,7),hcur='TRY',scanMsg=null,catSel=null;
 const icon=t=>(t.type=='i'?ICATS:CATS)[t.cat]||LEG[t.cat]||['📦','#e2e8f0'];const ic0=k=>(CATS[k]||LEG[k]||[''])[0];
 const ds=d=>{const [y,m,dd]=d.split('-').map(Number);const L=LG();return L=='ar'?dd+'/'+m:L=='en'?I18.en.months[m-1].slice(0,3)+' '+dd:dd+' '+I18.tr.months[m-1].slice(0,3)}
 const ms3=m=>{const n=I18[LG()].months[m-1];return LG()=='ar'?n.slice(0,4):n.slice(0,3)}
@@ -160,7 +163,7 @@ $('#camIn').onchange=e=>{if(e.target.files[0]){view='add';render();scan(e.target
 $('#galIn').onchange=e=>{if(e.target.files[0]){view='add';render();scan(e.target.files[0])}};
 function setHead(t,s){$('#hi').textContent=t;$('#sub').textContent=s||''}
 function render(){drawNav();const a=$('#app');
- if(view=='w1')viewW1(a);else if(view=='home')home(a);else if(view=='add')addView(a);else if(view=='list')listView(a);else if(view=='rep')repView(a);else setView(a)}
+ if(view=='w1')viewW1(a);else if(view=='home')home(a);else if(view=='add')addView(a);else if(view=='list')listView(a);else if(view=='rep')repView(a);else if(view=='cat')catView(a);else setView(a)}
 function monthBar(){const r=I18[LG()].dir=='rtl';return `<div class="mon"><button onclick="month=mshift(month,-1);render()">${r?'›':'‹'}</button><div>${mname(month)}</div><button onclick="month=mshift(month,1);render()">${r?'‹':'›'}</button></div>`}
 function curTabs(){return `<div class="tabs">${CUR.map(c=>`<button class="${c==hcur?'on':''}" onclick="hcur='${c}';render()">${t_('curN')[c]}</button>`).join('')}</div>`}
 function donut(d,tot){let a=0,R=52,C=2*Math.PI*R,s='';d.slice(0,6).forEach(([k,v],i)=>{const f=v/tot*C;s+=`<circle r="${R}" cx="65" cy="65" fill="none" stroke="${COL[i]}" stroke-width="20" stroke-dasharray="${f} ${C-f}" stroke-dashoffset="${-a}" transform="rotate(-90 65 65)"/>`;a+=f});
@@ -227,10 +230,19 @@ async function scan(file){
  if(o.payment=='cash')draft.pay='نقدي';else if(o.payment=='card')draft.pay='بطاقة';
  scanMsg={k:'readOk'}}catch(e){scanMsg=e.message=='#RATE'?{k:'rate',err:1}:{k:'readFail',a:{e:e.message},err:1}}
  render()}
-function repView(a){setHead(t_('rep'),t_('repSub'));const l=inM(month);let h=monthBar();
- CUR.forEach(c=>{const inc=sum(l,c,'i'),exp=sum(l,c,'e');if(!inc&&!exp)return;const d=byCat(l,c);
+function openCat(k,c){catSel={cat:k,cur:c};view='cat';render();scrollTo(0,0)}
+function catRow(t){const [i,bg]=icon(t);return `<div class="tx" onclick="edit('${t.id}')"><div class="ic" style="background:${bg}">${i}</div><div class="n"><b>${esc(t.merchant||cn(t.cat))}</b><small>${ds(t.date)}${t.pay?' · '+esc(pn(t.pay)):''}${t.notes?' · '+esc(t.notes):''}</small></div><div class="a exp">${SYM[t.cur]}${fmt(t.amount)}</div></div>`}
+function catView(a){const s=catSel||{cat:'أخرى',cur:'TRY'};const [i,bg]=icon({type:'e',cat:s.cat});
+ const l=DB.tx.filter(t=>t.type=='e'&&t.cat==s.cat&&t.cur==s.cur&&t.date.startsWith(month)).sort((x,y)=>y.date.localeCompare(x.date));
+ const tot=l.reduce((x,t)=>x+ +t.amount,0);
+ setHead(cn(s.cat),mname(month)+' · '+s.cur);
+ a.innerHTML=monthBar()+`<div class="card"><button class="sec" onclick="nav('rep')">${t_('backRep')}</button>
+ <div class="cathead" style="margin-top:14px"><div class="ic" style="background:${bg}">${i}</div><div><b>${esc(cn(s.cat))}</b><div class="note">${t_('count')}: ${l.length}</div></div><div class="tot">${SYM[s.cur]}${fmt(tot)}</div></div></div>
+ <div class="card"><h3>${t_('catTitle')}</h3>${l.map(catRow).join('')||`<div class="empty">${t_('noCat')}</div>`}</div>`}
+function repView(a){setHead(t_('rep'),t_('repSub'));const l=inM(month);let h=monthBar(),hintDone=false;
+ CUR.forEach(c=>{const inc=sum(l,c,'i'),exp=sum(l,c,'e');if(!inc&&!exp)return;const d=byCat(l,c);const hint=d.length&&!hintDone?(hintDone=true,t_('tapCat')):'';
  h+=`<div class="card"><h3>${c} · ${mname(month)}</h3><table><tr><td>${t_('totInc')}</td><td class="n inc">${fmt(inc)}</td></tr><tr><td>${t_('totExp')}</td><td class="n">${fmt(exp)}</td></tr><tr><td><b>${t_('net')}</b></td><td class="n"><b>${fmt(inc-exp)}</b></td></tr></table>
- ${d.length?`<h3 style="margin-top:16px">${t_('brk')}</h3><table><tr><th>${t_('colCat')}</th><th class="n">${t_('colAmt')}</th><th class="n">%</th></tr>${d.map(([k,v])=>`<tr><td>${ic0(k)} ${esc(cn(k))}</td><td class="n">${fmt(v)}</td><td class="n">${Math.round(v/exp*100)}</td></tr>`).join('')}</table>`:''}</div>`});
+ ${d.length?`<h3 style="margin-top:16px">${t_('brk')}</h3><table><tr><th>${t_('colCat')}</th><th class="n">${t_('colAmt')}</th><th class="n">%</th></tr>${d.map(([k,v])=>`<tr class="lnk" onclick="openCat('${k}','${c}')"><td>${ic0(k)} ${esc(cn(k))}<span class="chev">›</span></td><td class="n">${fmt(v)}</td><td class="n">${Math.round(v/exp*100)}</td></tr>`).join('')}</table>${hint?`<div class="note" style="margin-top:8px">${hint}</div>`:''}`:''}</div>`});
  if(!l.length)h+=`<div class="card"><div class="empty">${t_('noTx')}</div></div>`;
  const M={};DB.tx.forEach(t=>{const m=t.date.slice(0,7);(M[m]=M[m]||[]).push(t)});
  h+=`<div class="card"><h3>${t_('cmp')}</h3><table><tr><th>${t_('colMonth')}</th><th>${t_('colCur')}</th><th class="n">${t_('colInc')}</th><th class="n">${t_('colExp')}</th><th class="n">${t_('colNet')}</th></tr>${Object.keys(M).sort().reverse().flatMap(m=>CUR.filter(c=>sum(M[m],c,'i')||sum(M[m],c,'e')).map(c=>`<tr><td>${mshort(m)}</td><td>${c}</td><td class="n">${fmt0(sum(M[m],c,'i'))}</td><td class="n">${fmt0(sum(M[m],c,'e'))}</td><td class="n">${fmt0(sum(M[m],c,'i')-sum(M[m],c,'e'))}</td></tr>`)).join('')}</table></div>
