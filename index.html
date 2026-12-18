@@ -149,12 +149,20 @@ const mname=m=>{const [y,mo]=m.split('-').map(Number);return t_('months')[mo-1]+
 const inM=m=>DB.tx.filter(t=>t.date.startsWith(m));
 const sum=(l,c,ty)=>l.filter(t=>t.cur==c&&t.type==ty).reduce((a,t)=>a+ +t.amount,0);
 function byCat(l,c){const r={};l.filter(t=>t.type=='e'&&t.cur==c).forEach(t=>r[t.cat]=(r[t.cat]||0)+ +t.amount);return Object.entries(r).sort((a,b)=>b[1]-a[1])}
-function nav(v){view=v;scanMsg=v=='add'?scanMsg:null;render();scrollTo(0,0)}
+let hDepth=0;
+function hsnap(){return {v:view,i:hDepth,cat:catSel?{cat:catSel.cat,cur:catSel.cur}:null,draft:draft?Object.assign({},draft):null}}
+function hpush(v){if(view===v){render();return}view=v;scanMsg=v=='add'?scanMsg:null;hDepth++;try{history.pushState(hsnap(),'')}catch(e){}render();scrollTo(0,0)}
+function hreplace(v){view=v;scanMsg=null;try{history.replaceState(hsnap(),'')}catch(e){}render();scrollTo(0,0)}
+function hcollapse(v){const n=hDepth;hDepth=0;view=v;scanMsg=null;draft=null;if(n>0){try{history.go(-n)}catch(e){}}render();scrollTo(0,0)}
+function hback(){if(hDepth>0)history.back();else hpush('rep')}
+function hrestore(s){if(!s||!s.v){hDepth=0;view='home';catSel=null;draft=null;scanMsg=null}else{hDepth=s.i||0;view=s.v;catSel=s.cat||null;draft=(s.v=='add'&&s.draft)?s.draft:null;scanMsg=null}render();scrollTo(0,0)}
+window.addEventListener('popstate',e=>hrestore(e.state));
+function nav(v){hpush(v)}
 function drawNav(){const it=[['home','🏠',t_('home')],['list','🧾',t_('list')],['new','＋',t_('add')],['rep','📊',t_('rep')],['set','⚙️',t_('set')]];
  $('#nav').innerHTML=it.map(([v,i,l])=>v=='new'?`<button class="fab" onclick="wiz()"><span>${i}</span>${l}</button>`:`<button class="${view==v?'on':''}" onclick="${v=='add'?'':''}nav('${v}')"><span>${i}</span>${l}</button>`).join('')}
 let camOpen=false;function camMenu(){readForm();camOpen=!camOpen;render()}
-function wiz(){draft=null;scanMsg=null;view='w1';render();scrollTo(0,0)}
-function pick(t){draft={type:t,date:today(),cur:hcur,pay:'بطاقة',cat:'أخرى',amount:'',merchant:'',notes:''};scanMsg=null;camOpen=false;view='add';render();scrollTo(0,0);const f=$('#f_amount');if(f)f.focus()}
+function wiz(){draft=null;scanMsg=null;hpush('w1')}
+function pick(t){draft={type:t,date:today(),cur:hcur,pay:'بطاقة',cat:'أخرى',amount:'',merchant:'',notes:''};scanMsg=null;camOpen=false;hpush('add');const f=$('#f_amount');if(f)f.focus()}
 function viewW1(a){setHead(t_('add'),'');a.innerHTML=`<div class="wz"><button class="e" onclick="pick('e')"><span>🧾</span><b>${t_('exp')}</b></button><button class="i" onclick="pick('i')"><span>💰</span><b>${t_('inc')}</b></button></div>`}
 function newTx(t){draft={type:t,date:today(),cur:hcur,pay:'بطاقة',cat:'أخرى',amount:'',merchant:'',notes:''};scanMsg=null;nav('add')}
 function openCam(){if(!draft)draft={type:'e',date:today(),cur:hcur,pay:'بطاقة',cat:'أخرى',amount:'',merchant:'',notes:''};$('#camIn').value='';$('#camIn').click()}
@@ -206,9 +214,9 @@ function addView(a){if(!draft)draft={type:'e',date:today(),cur:'TRY',pay:'بطا
 function readForm(){if(!$('#f_amount'))return;Object.assign(draft,{amount:$('#f_amount').value,cur:$('#f_cur').value,date:$('#f_date').value,merchant:$('#f_merchant').value,cat:$('#f_cat').value,pay:$('#f_pay').value,notes:$('#f_notes').value})}
 function saveTx(){readForm();if(!(+draft.amount>0))return alert(t_('needAmt'));if(!draft.date)return alert(t_('needDate'));
  if(draft.id)DB.tx=DB.tx.map(t=>t.id==draft.id?draft:t);else{draft.id=Date.now().toString(36)+Math.random().toString(36).slice(2,5);DB.tx.push(draft)}
- save();enq(draft.id,'upsert',lastImg);lastImg=null;month=draft.date.slice(0,7);draft=null;scanMsg=null;nav('home')}
+ save();enq(draft.id,'upsert',lastImg);lastImg=null;month=draft.date.slice(0,7);hcollapse('home')}
 function edit(id){draft={...DB.tx.find(t=>t.id==id)};scanMsg=null;nav('add')}
-function delTx(){if(confirm(t_('confDel'))){const did=draft.id;DB.tx=DB.tx.filter(t=>t.id!=did);const T=tombs();if(!T.includes(did))T.push(did);saveTombs(T);save();enq(did,'delete');enqTomb();draft=null;nav('list')}}
+function delTx(){if(confirm(t_('confDel'))){const did=draft.id;DB.tx=DB.tx.filter(t=>t.id!=did);const T=tombs();if(!T.includes(did))T.push(did);saveTombs(T);save();enq(did,'delete');enqTomb();draft=null;hreplace('list')}}
 function shrink(file){return new Promise((res,rej)=>{const img=new Image();img.onload=()=>{const s=Math.min(1,1600/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=img.width*s;c.height=img.height*s;c.getContext('2d').drawImage(img,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',.85).split(',')[1])};img.onerror=rej;img.src=URL.createObjectURL(file)})}
 const GFALLBACK=['gemini-3.5-flash-lite','gemini-3.6-flash'];
 async function gcall(mo,body){const ac=new AbortController();const to=setTimeout(()=>ac.abort(),18000);
@@ -230,13 +238,13 @@ async function scan(file){
  if(o.payment=='cash')draft.pay='نقدي';else if(o.payment=='card')draft.pay='بطاقة';
  scanMsg={k:'readOk'}}catch(e){scanMsg=e.message=='#RATE'?{k:'rate',err:1}:{k:'readFail',a:{e:e.message},err:1}}
  render()}
-function openCat(k,c){catSel={cat:k,cur:c};view='cat';render();scrollTo(0,0)}
+function openCat(k,c){catSel={cat:k,cur:c};hpush('cat')}
 function catRow(t){const [i,bg]=icon(t);return `<div class="tx" onclick="edit('${t.id}')"><div class="ic" style="background:${bg}">${i}</div><div class="n"><b>${esc(t.merchant||cn(t.cat))}</b><small>${ds(t.date)}${t.pay?' · '+esc(pn(t.pay)):''}${t.notes?' · '+esc(t.notes):''}</small></div><div class="a exp">${SYM[t.cur]}${fmt(t.amount)}</div></div>`}
 function catView(a){const s=catSel||{cat:'أخرى',cur:'TRY'};const [i,bg]=icon({type:'e',cat:s.cat});
  const l=DB.tx.filter(t=>t.type=='e'&&t.cat==s.cat&&t.cur==s.cur&&t.date.startsWith(month)).sort((x,y)=>y.date.localeCompare(x.date));
  const tot=l.reduce((x,t)=>x+ +t.amount,0);
  setHead(cn(s.cat),mname(month)+' · '+s.cur);
- a.innerHTML=monthBar()+`<div class="card"><button class="sec" onclick="nav('rep')">${t_('backRep')}</button>
+ a.innerHTML=monthBar()+`<div class="card"><button class="sec" onclick="hback()">${t_('backRep')}</button>
  <div class="cathead" style="margin-top:14px"><div class="ic" style="background:${bg}">${i}</div><div><b>${esc(cn(s.cat))}</b><div class="note">${t_('count')}: ${l.length}</div></div><div class="tot">${SYM[s.cur]}${fmt(tot)}</div></div></div>
  <div class="card"><h3>${t_('catTitle')}</h3>${l.map(catRow).join('')||`<div class="empty">${t_('noCat')}</div>`}</div>`}
 function repView(a){setHead(t_('rep'),t_('repSub'));const l=inM(month);let h=monthBar(),hintDone=false;
@@ -252,7 +260,7 @@ function csv(){const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';const rows=[t
 function setView(a){setHead(t_('set'),t_('setSub'));a.innerHTML=`<div class="card"><h3>${t_('keyH')}</h3><p class="note">${t_('keyNote')}</p><label>${t_('keyL')}</label><input id="k" type="password" value="${esc(ST.key)}"><label>${t_('modelL')}</label><input id="mo" value="${esc(ST.model)}" style="direction:ltr"><button class="pri" onclick="ST.key=$('#k').value.trim();ST.model=$('#mo').value.trim();saveSt();alert(t_('saved'))">${t_('save')}</button></div>
  <div class="card"><h3>${t_('syncH')}</h3><p class="note" id="syn">${esc(syncOn()?(syncMsg?t_(syncMsg.k,syncMsg.a):t_('syncOnT')):t_('syncOff'))}</p>${syncOn()?`<div class="row"><button class="sec" onclick="pull()">${t_('syncNow')}</button><button class="sec dng" onclick="if(confirm(t_('stopC'))){delete ST.sync;saveSt();render()}">${t_('stop')}</button></div>`:''}</div>
  <div class="card"><h3>${t_('bkH')}</h3><p class="note">${t_('bkNote')}</p><div class="row"><button class="sec" onclick="dl('hesabati-backup-'+today()+'.json',JSON.stringify(DB),'application/json')">${t_('bkSave')}</button><button class="sec" onclick="$('#rf').click()">${t_('bkRest')}</button></div><input id="rf" type="file" accept=".json" hidden onchange="restore(this.files[0])"></div>`}
-async function restore(f){if(!f)return;try{const o=JSON.parse(await f.text());if(!Array.isArray(o.tx))throw 0;if(confirm(t_('restC',{n:o.tx.length}))){DB=o;save();alert(t_('done'));nav('home')}}catch(e){alert(t_('badFile'))}}
+async function restore(f){if(!f)return;try{const o=JSON.parse(await f.text());if(!Array.isArray(o.tx))throw 0;if(confirm(t_('restC',{n:o.tx.length}))){DB=o;save();alert(t_('done'));hcollapse('home')}}catch(e){alert(t_('badFile'))}}
 let Q=JSON.parse(localStorage.getItem('hes_q')||'[]'),lastImg=null,syncMsg='';
 function saveQ(){localStorage.setItem('hes_q',JSON.stringify(Q))}
 function enq(id,action,img){Q=Q.filter(q=>!(q.id==id&&q.action==action));Q.push({id,action,img:img||null});saveQ();flush()}
