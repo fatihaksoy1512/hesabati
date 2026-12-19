@@ -127,7 +127,9 @@ const PAY=['بطاقة','نقدي','تحويل'],CUR=['TRY','USD'],SYM={TRY:'₺
 const LEG={'طعام':['🍽️','#fef3c7']};
 const $=s=>document.querySelector(s);
 let DB=JSON.parse(localStorage.getItem('hes_db')||'{"tx":[]}');
-let ST=JSON.parse(localStorage.getItem('hes_st')||'{"key":"","model":"gemini-3.5-flash"}');
+const PRIMARY='gemma-4-31b-it';
+let ST=JSON.parse(localStorage.getItem('hes_st')||'{"key":"","model":""}');
+if(!ST.model||ST.model==='gemini-3.5-flash'||ST.model==='gemini-3.6-flash'){ST.model=PRIMARY;try{localStorage.setItem('hes_st',JSON.stringify(ST))}catch(e){}}
 const LG=()=>I18[ST.lang]?ST.lang:'ar';
 const t_=(k,a)=>{let v=I18[LG()][k];if(v==null)v=I18.ar[k];if(typeof v=='string'&&a)for(const x in a)v=v.split('{'+x+'}').join(a[x]);return v};
 const cn=k=>I18[LG()].cats[k]||k,pn=k=>I18[LG()].pays[k]||k;
@@ -202,7 +204,7 @@ function txRow(t){const [i,bg]=icon(t);return `<div class="tx" onclick="edit('${
 function listView(a){setHead(t_('list'),t_('listSub'));const l=inM(month).sort((x,y)=>y.date.localeCompare(x.date));
  a.innerHTML=monthBar()+`<div class="card">${l.map(txRow).join('')||`<div class="empty">${t_('noTx')}</div>`}</div>`}
 function addView(a){if(!draft)draft={type:'e',date:today(),cur:'TRY',pay:'بطاقة',cat:'أخرى',amount:'',merchant:'',notes:''};const d=draft;setHead(d.id?t_('editTx'):(d.type=='e'?t_('newE'):t_('newI')),'');let cats=Object.keys(d.type=='e'?CATS:ICATS);if(d.cat&&!cats.includes(d.cat))cats.push(d.cat);
- a.innerHTML=`<div class="card">${scanMsg?`<div class="msg ${scanMsg.err?'err':''}">${esc(t_(scanMsg.k,scanMsg.a))}</div>`:''}
+ a.innerHTML=`<div class="card">${scanMsg?`<div class="msg ${scanMsg.err?'err':''}">${esc(t_(scanMsg.k,scanMsg.a))}${scanMsg.m?`<small style="display:block;opacity:.65;direction:ltr;margin-top:4px">${esc(scanMsg.m)}</small>`:''}</div>`:''}
  <label>${t_('amount')}</label><div class="amr"><input id="f_amount" type="number" step="0.01" inputmode="decimal" value="${esc(d.amount)}" style="font-size:26px;font-weight:700"><button class="cb" onclick="camMenu()">📷</button></div>
  ${camOpen?`<div class="cam"><button onclick="camOpen=false;openCam()"><span>📷</span>${t_('cam')}</button><button class="g" onclick="camOpen=false;openGal()"><span>🖼️</span>${t_('gal')}</button></div>`:''}
  <label>${d.type=='e'?t_('lblE'):t_('lblI')}</label><select id="f_cat">${cats.map(c=>`<option value="${esc(c)}" ${c==d.cat?'selected':''}>${esc(cn(c))}</option>`).join('')}</select>
@@ -218,25 +220,34 @@ function saveTx(){readForm();if(!(+draft.amount>0))return alert(t_('needAmt'));i
 function edit(id){draft={...DB.tx.find(t=>t.id==id)};scanMsg=null;nav('add')}
 function delTx(){if(confirm(t_('confDel'))){const did=draft.id;DB.tx=DB.tx.filter(t=>t.id!=did);const T=tombs();if(!T.includes(did))T.push(did);saveTombs(T);save();enq(did,'delete');enqTomb();draft=null;hreplace('list')}}
 function shrink(file){return new Promise((res,rej)=>{const img=new Image();img.onload=()=>{const s=Math.min(1,1600/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=img.width*s;c.height=img.height*s;c.getContext('2d').drawImage(img,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',.85).split(',')[1])};img.onerror=rej;img.src=URL.createObjectURL(file)})}
-const GFALLBACK=['gemini-3.5-flash-lite','gemini-3.6-flash'];
+const GFALLBACK=['gemini-3.5-flash-lite','gemini-3.8-flash'];
 async function gcall(mo,body){const ac=new AbortController();const to=setTimeout(()=>ac.abort(),18000);
  try{const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(mo)+':generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':ST.key},body:body,signal:ac.signal});
  if(!r.ok){let m='';try{m=(await r.json()).error.message}catch(e){}const er=new Error(r.status==429?'#RATE':r.status+' '+m.slice(0,120));er.status=r.status;throw er}
  return await r.json()}catch(e){if(e.name=='AbortError'){const er=new Error('timeout');er.status=0;throw er}throw e}finally{clearTimeout(to)}}
-async function gscan(body){const ms=[ST.model].concat(GFALLBACK.filter(x=>x&&x!==ST.model));let le=null;
- for(const mo of ms){try{return await gcall(mo,body)}catch(e){le=e;if(!e.status||e.status==429||e.status==404||e.status>=500)continue;throw e}}
+function gbody(prompt,b64,mo,plain){const g={};if(/^gemma/i.test(mo)){if(!plain)g.thinkingConfig={thinkingLevel:'minimal'}}else{g.responseMimeType='application/json'}
+ return JSON.stringify({contents:[{parts:[{text:prompt},{inline_data:{mime_type:'image/jpeg',data:b64}}]}],generationConfig:g})}
+function gtext(j){const c=j&&j.candidates&&j.candidates[0];const p=c&&c.content&&c.content.parts;return p?p.map(x=>x.text||'').join('').trim():''}
+function gjson(t){t=String(t||'').replace(/```[a-zA-Z]*/g,'').trim();const a=t.indexOf('{'),b=t.lastIndexOf('}');if(a>=0&&b>a)t=t.slice(a,b+1);let o=JSON.parse(t);if(Array.isArray(o))o=o[0];return o}
+async function gscan(prompt,b64){const ms=[ST.model].concat(GFALLBACK.filter(x=>x&&x!==ST.model));let le=null;
+ for(const mo of ms){const gm=/^gemma/i.test(mo),tries=gm?[false,true]:[false];let next=false;
+  for(const plain of tries){try{const j=await gcall(mo,gbody(prompt,b64,mo,plain)),t=gtext(j);
+    if(!t)throw Object.assign(new Error('empty answer'),{status:0});
+    return {j:j,mo:mo,txt:t}}
+   catch(e){le=e;if(gm&&!plain&&e.status==400)continue;
+    next=(!e.status||e.status==400||e.status==429||e.status==404||e.status>=500);break}}
+  if(!next)throw le}
  throw le}
 async function scan(file){
  if(!ST.key){scanMsg={k:'noKey',err:1};render();return}
  scanMsg={k:'reading'};render();
  try{const b64=await shrink(file);lastImg=b64;
  const prompt='Read this receipt/invoice. Return JSON only: {"amount":number total paid,"currency":"TRY"|"USD"|other,"date":"YYYY-MM-DD" or null,"merchant":string,"category":one of '+JSON.stringify(Object.keys(CATS))+',"payment":"cash" if the receipt says NAKIT, "card" if it says KREDI KARTI, else null,"notes":short string}. Use null when unsure. Do not guess numbers.';
- const body=JSON.stringify({contents:[{parts:[{text:prompt},{inline_data:{mime_type:'image/jpeg',data:b64}}]}],generationConfig:{responseMimeType:'application/json'}});
- const j=await gscan(body);let o=JSON.parse(j.candidates[0].content.parts[0].text);if(Array.isArray(o))o=o[0];
+ const r=await gscan(prompt,b64);let o=gjson(r.txt);
  readForm();if(+o.amount)draft.amount=o.amount;if(CUR.includes(o.currency))draft.cur=o.currency;
  if(o.merchant)draft.merchant=o.merchant;if(draft.type=='e'&&CATS[o.category])draft.cat=o.category;if(o.notes)draft.notes=o.notes;
  if(o.payment=='cash')draft.pay='نقدي';else if(o.payment=='card')draft.pay='بطاقة';
- scanMsg={k:'readOk'}}catch(e){scanMsg=e.message=='#RATE'?{k:'rate',err:1}:{k:'readFail',a:{e:e.message},err:1}}
+ scanMsg={k:'readOk',m:r.mo}}catch(e){scanMsg=e.message=='#RATE'?{k:'rate',err:1}:{k:'readFail',a:{e:e.message},err:1}}
  render()}
 function openCat(k,c){catSel={cat:k,cur:c};hpush('cat')}
 function catRow(t){const [i,bg]=icon(t);return `<div class="tx" onclick="edit('${t.id}')"><div class="ic" style="background:${bg}">${i}</div><div class="n"><b>${esc(t.merchant||cn(t.cat))}</b><small>${ds(t.date)}${t.pay?' · '+esc(pn(t.pay)):''}${t.notes?' · '+esc(t.notes):''}</small></div><div class="a exp">${SYM[t.cur]}${fmt(t.amount)}</div></div>`}
