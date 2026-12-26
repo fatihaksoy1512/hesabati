@@ -61,6 +61,11 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:9px 6px;b
 table tr.lnk{cursor:pointer}table tr.lnk:active td{background:#f1f5f9}
 .chev{color:var(--m);margin-inline-start:6px;font-weight:700}[dir=rtl] .chev{display:inline-block;transform:scaleX(-1)}
 .cathead{display:flex;align-items:center;gap:12px}.cathead b{font-size:16px}.cathead .tot{font-weight:800;direction:ltr;margin-inline-start:auto;font-size:17px}
+.msg.prog{display:flex;align-items:center;gap:10px}.msg.prog .pt{flex:1;min-width:0}.msg.prog .pt small{display:block;opacity:.7;direction:ltr;margin-top:2px;font-size:12px}
+.msg.prog button{border:0;background:#0e74901a;color:#155e75;padding:7px 12px;border-radius:10px;font-size:13px;font-weight:700;font-family:inherit;flex:0 0 auto}
+.msg .dact{display:inline-block;margin-inline-start:8px;border:0;background:#0e74901a;color:#155e75;padding:4px 10px;border-radius:8px;font-size:12px;font-weight:700;font-family:inherit}
+.spin{width:18px;height:18px;border:2.5px solid #155e7533;border-top-color:#155e75;border-radius:50%;animation:sp .8s linear infinite;flex:0 0 18px}
+@keyframes sp{to{transform:rotate(360deg)}}
 </style></head><body>
 <input type="file" id="camIn" accept="image/*" capture="environment" hidden>
 <input type="file" id="galIn" accept="image/*" hidden>
@@ -77,6 +82,7 @@ byCat:`المصروفات حسب الفئة`,total:`الإجمالي`,noExp:`ل�
 listSub:`كل الحركات`,noTx:`لا توجد حركات في هذا الشهر`,amount:`المبلغ`,lblE:`البند`,lblI:`الصنف`,cam:`تصوير`,gal:`معرض`,cur:`العملة`,date:`التاريخ`,merchant:`الجهة / البيان`,pay:`الدفع`,notes:`ملاحظات`,
 receipt:`🧾 عرض الإيصال`,save:`حفظ`,del:`حذف الحركة`,needAmt:`اكتب المبلغ`,needDate:`اكتب التاريخ`,confDel:`حذف الحركة؟`,
 noKey:`ضع مفتاح Gemini في الإعدادات أولاً، ثم صوّر الفاتورة من جديد.`,reading:`⏳ جاري قراءة الفاتورة...`,rate:`تجاوزت الحد المجاني، حاول لاحقاً`,readFail:`تعذرت القراءة: {e}. يمكنك إدخال البيانات يدوياً.`,readOk:`✅ تمت القراءة. راجع الأرقام ثم اضغط حفظ.`,
+draftRest:`تمت استعادة المسودة التي كنت تكتبها.`,discard:`مسح`,prepImg:`جاري تجهيز الصورة...`,readingN:`جاري قراءة الفاتورة... ({n}/{tot})`,retryingN:`تأخر الرد، جاري تجربة نموذج بديل... ({n}/{tot})`,cancel:`إلغاء`,scanCanceled:`تم إلغاء القراءة. يمكنك إدخال البيانات يدوياً.`,errOffline:`لا يوجد اتصال بالإنترنت. يمكنك إدخال البيانات يدوياً.`,errTimeout:`استغرقت القراءة وقتاً طويلاً. يمكنك المحاولة مجدداً أو الإدخال يدوياً.`,errEmpty:`لم تُرجع الخدمة أي بيانات من الصورة.`,errImg:`تعذر فتح هذه الصورة.`,errParse:`تعذر فهم نتيجة القراءة.`,errNet:`مشكلة في الاتصال بالشبكة.`,errKey:`مفتاح Gemini مرفوض. تأكد منه في الإعدادات.`,errModel:`النموذج غير موجود. تأكد من اسمه في الإعدادات.`,errBusy:`الخدمة مشغولة حالياً. حاول بعد قليل أو أدخل البيانات يدوياً.`,
 repSub:`تقرير شهري محاسبي`,totInc:`إجمالي الدخل`,totExp:`إجمالي المصروف`,net:`الصافي`,brk:`تفصيل المصروفات`,colCat:`الفئة`,colAmt:`المبلغ`,cmp:`مقارنة الأشهر`,colMonth:`الشهر`,colCur:`عملة`,colInc:`دخل`,colExp:`مصروف`,colNet:`صافي`,csvBtn:`📤 تصدير Excel/CSV`,prt:`🖨️ طباعة / PDF`,catTitle:`الحركات المسجلة تحت البند`,backRep:`↩ رجوع للتقرير`,noCat:`لا توجد حركات في هذا البند`,tapCat:`اضغط على أي بند لعرض حركاته`,
 csvH:['التاريخ','النوع','المبلغ','العملة','الجهة','الفئة','الدفع','ملاحظات'],
 setSub:`المفتاح والنسخ الاحتياطي`,keyH:`🔑 مفتاح Gemini`,keyNote:`يُحفظ على هذا الجهاز فقط. الصور تُرسل إلى Google للقراءة، وفي النسخة المجانية قد تستخدمها Google لتحسين منتجاتها.`,keyL:`المفتاح`,modelL:`النموذج`,saved:`تم الحفظ`,
@@ -93,6 +99,7 @@ byCat:`Expenses by category`,total:`Total`,noExp:`No expenses this month`,last6:
 listSub:`All transactions`,noTx:`No transactions this month`,amount:`Amount`,lblE:`Category`,lblI:`Category`,cam:`Take photo`,gal:`Gallery`,cur:`Currency`,date:`Date`,merchant:`Merchant / Description`,pay:`Payment`,notes:`Notes`,
 receipt:`🧾 View receipt`,save:`Save`,del:`Delete transaction`,needAmt:`Enter the amount`,needDate:`Enter the date`,confDel:`Delete this transaction?`,
 noKey:`Add your Gemini key in Settings first, then photograph the receipt again.`,reading:`⏳ Reading the receipt...`,rate:`You have reached the free limit. Try again later.`,readFail:`Could not read the receipt: {e}. You can enter the details manually.`,readOk:`✅ Receipt read. Check the numbers, then tap Save.`,
+draftRest:`Your unsaved entry was restored.`,discard:`Discard`,prepImg:`Preparing photo...`,readingN:`Reading receipt... ({n}/{tot})`,retryingN:`Slow response, trying backup... ({n}/{tot})`,cancel:`Cancel`,scanCanceled:`Reading canceled. You can enter the details manually.`,errOffline:`No internet connection. You can enter the details manually.`,errTimeout:`Reading took too long. Try again or enter the details manually.`,errEmpty:`The service returned an empty answer.`,errImg:`Could not open this photo.`,errParse:`Could not understand the receipt response.`,errNet:`Network connection problem.`,errKey:`Gemini key was rejected. Check it in Settings.`,errModel:`Model not found. Check the model name in Settings.`,errBusy:`The service is busy right now. Try again shortly or enter manually.`,
 repSub:`Monthly accounting report`,totInc:`Total income`,totExp:`Total expenses`,net:`Net`,brk:`Expense breakdown`,colCat:`Category`,colAmt:`Amount`,cmp:`Month comparison`,colMonth:`Month`,colCur:`Currency`,colInc:`Income`,colExp:`Expenses`,colNet:`Net`,csvBtn:`📤 Export Excel/CSV`,prt:`🖨️ Print / PDF`,catTitle:`Entries in this category`,backRep:`↩ Back to report`,noCat:`No entries in this category`,tapCat:`Tap a category to see its entries`,
 csvH:['Date','Type','Amount','Currency','Merchant','Category','Payment','Notes'],
 setSub:`Key and backup`,keyH:`🔑 Gemini key`,keyNote:`Saved on this device only. Photos are sent to Google to be read, and on the free tier Google may use them to improve its products.`,keyL:`Key`,modelL:`Model`,saved:`Saved`,
@@ -110,6 +117,7 @@ byCat:`Kategoriye göre giderler`,total:`Toplam`,noExp:`Bu ay gider yok`,last6:`
 listSub:`Tüm işlemler`,noTx:`Bu ay işlem yok`,amount:`Tutar`,lblE:`Kategori`,lblI:`Kategori`,cam:`Fotoğraf çek`,gal:`Galeri`,cur:`Para birimi`,date:`Tarih`,merchant:`İşyeri / Açıklama`,pay:`Ödeme`,notes:`Notlar`,
 receipt:`🧾 Fişi görüntüle`,save:`Kaydet`,del:`İşlemi sil`,needAmt:`Tutarı girin`,needDate:`Tarihi girin`,confDel:`Bu işlem silinsin mi?`,
 noKey:`Önce Ayarlar'a Gemini anahtarınızı girin, sonra fişin fotoğrafını yeniden çekin.`,reading:`⏳ Fiş okunuyor...`,rate:`Ücretsiz sınıra ulaştınız. Daha sonra tekrar deneyin.`,readFail:`Fiş okunamadı: {e}. Bilgileri elle girebilirsiniz.`,readOk:`✅ Fiş okundu. Rakamları kontrol edip Kaydet'e dokunun.`,
+draftRest:`Kaydedilmemiş girişiniz geri yüklendi.`,discard:`Sil`,prepImg:`Fotoğraf hazırlanıyor...`,readingN:`Fiş okunuyor... ({n}/{tot})`,retryingN:`Yanıt gecikti, yedek deneniyor... ({n}/{tot})`,cancel:`İptal`,scanCanceled:`Okuma iptal edildi. Bilgileri elle girebilirsiniz.`,errOffline:`İnternet bağlantısı yok. Bilgileri elle girebilirsiniz.`,errTimeout:`Okuma çok uzun sürdü. Tekrar deneyin veya elle girin.`,errEmpty:`Servis boş yanıt döndürdü.`,errImg:`Bu fotoğraf açılamadı.`,errParse:`Fiş yanıtı anlaşılamadı.`,errNet:`Ağ bağlantısı sorunu.`,errKey:`Gemini anahtarı reddedildi. Ayarlar'dan kontrol edin.`,errModel:`Model bulunamadı. Ayarlar'daki model adını kontrol edin.`,errBusy:`Servis şu anda meşgul. Kısa süre sonra tekrar deneyin veya elle girin.`,
 repSub:`Aylık muhasebe raporu`,totInc:`Toplam gelir`,totExp:`Toplam gider`,net:`Net`,brk:`Gider dağılımı`,colCat:`Kategori`,colAmt:`Tutar`,cmp:`Aylık karşılaştırma`,colMonth:`Ay`,colCur:`Para birimi`,colInc:`Gelir`,colExp:`Gider`,colNet:`Net`,csvBtn:`📤 Excel/CSV'ye aktar`,prt:`🖨️ Yazdır / PDF`,catTitle:`Bu kategorideki işlemler`,backRep:`↩ Raporlara dön`,noCat:`Bu kategoride işlem yok`,tapCat:`İşlemleri görmek için bir kategoriye dokunun`,
 csvH:['Tarih','Tür','Tutar','Para birimi','İşyeri','Kategori','Ödeme','Notlar'],
 setSub:`Anahtar ve yedekleme`,keyH:`🔑 Gemini anahtarı`,keyNote:`Yalnızca bu cihazda saklanır. Fotoğraflar okunmak üzere Google'a gönderilir; ücretsiz sürümde Google bunları ürünlerini geliştirmek için kullanabilir.`,keyL:`Anahtar`,modelL:`Model`,saved:`Kaydedildi`,
@@ -151,14 +159,21 @@ const mname=m=>{const [y,mo]=m.split('-').map(Number);return t_('months')[mo-1]+
 const inM=m=>DB.tx.filter(t=>t.date.startsWith(m));
 const sum=(l,c,ty)=>l.filter(t=>t.cur==c&&t.type==ty).reduce((a,t)=>a+ +t.amount,0);
 function byCat(l,c){const r={};l.filter(t=>t.type=='e'&&t.cur==c).forEach(t=>r[t.cat]=(r[t.cat]||0)+ +t.amount);return Object.entries(r).sort((a,b)=>b[1]-a[1])}
+const DRAFT_KEY='hes_draft';
+function saveDraft(){if(!draft){clearDraft();return}try{localStorage.setItem(DRAFT_KEY,JSON.stringify(draft))}catch(e){}}
+function clearDraft(){try{localStorage.removeItem(DRAFT_KEY)}catch(e){}}
+function loadDraft(){try{const d=JSON.parse(localStorage.getItem(DRAFT_KEY)||'null');if(!d||typeof d!=='object')return null;if(d.id&&!DB.tx.some(t=>t.id==d.id))return null;return d}catch(e){return null}}
+function discardDraft(){cancelScan(true);draft=null;scanMsg=null;clearDraft();hcollapse('home')}
 let hDepth=0;
 function hsnap(){return {v:view,i:hDepth,cat:catSel?{cat:catSel.cat,cur:catSel.cur}:null,draft:draft?Object.assign({},draft):null}}
-function hpush(v){if(view===v){render();return}view=v;scanMsg=v=='add'?scanMsg:null;hDepth++;try{history.pushState(hsnap(),'')}catch(e){}render();scrollTo(0,0)}
-function hreplace(v){view=v;scanMsg=null;try{history.replaceState(hsnap(),'')}catch(e){}render();scrollTo(0,0)}
-function hcollapse(v){const n=hDepth;hDepth=0;view=v;scanMsg=null;draft=null;if(n>0){try{history.go(-n)}catch(e){}}render();scrollTo(0,0)}
+function hpush(v){if(view===v){render();return}if(view=='add'&&draft){readForm();try{history.replaceState(hsnap(),'')}catch(e){}}if(v!='add')cancelScan(true);view=v;scanMsg=v=='add'?scanMsg:null;if(v!='add')clearDraft();else if(draft)saveDraft();hDepth++;try{history.pushState(hsnap(),'')}catch(e){}render();scrollTo(0,0)}
+function hreplace(v){if(v!='add')cancelScan(true);view=v;scanMsg=null;if(v!='add')clearDraft();else if(draft)saveDraft();try{history.replaceState(hsnap(),'')}catch(e){}render();scrollTo(0,0)}
+function hcollapse(v){cancelScan(true);const n=hDepth;hDepth=0;view=v;scanMsg=null;draft=null;clearDraft();if(n>0){try{history.go(-n)}catch(e){}}render();scrollTo(0,0)}
 function hback(){if(hDepth>0)history.back();else hpush('rep')}
-function hrestore(s){if(!s||!s.v){hDepth=0;view='home';catSel=null;draft=null;scanMsg=null}else{hDepth=s.i||0;view=s.v;catSel=s.cat||null;draft=(s.v=='add'&&s.draft)?s.draft:null;scanMsg=null}render();scrollTo(0,0)}
+function hrestore(s){if(!s||!s.v){hDepth=0;view='home';catSel=null;draft=null;scanMsg=null;clearDraft();cancelScan(true)}else{hDepth=s.i||0;view=s.v;catSel=s.cat||null;draft=(s.v=='add'&&s.draft)?s.draft:null;scanMsg=null;if(view=='add'&&draft)saveDraft();else{clearDraft();cancelScan(true)}}render();scrollTo(0,0)}
 window.addEventListener('popstate',e=>hrestore(e.state));
+window.addEventListener('pagehide',()=>{if(view=='add'&&draft){readForm();saveDraft()}});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState=='hidden'&&view=='add'&&draft){readForm();saveDraft()}});
 function nav(v){hpush(v)}
 function drawNav(){const it=[['home','🏠',t_('home')],['list','🧾',t_('list')],['new','＋',t_('add')],['rep','📊',t_('rep')],['set','⚙️',t_('set')]];
  $('#nav').innerHTML=it.map(([v,i,l])=>v=='new'?`<button class="fab" onclick="wiz()"><span>${i}</span>${l}</button>`:`<button class="${view==v?'on':''}" onclick="${v=='add'?'':''}nav('${v}')"><span>${i}</span>${l}</button>`).join('')}
@@ -167,10 +182,10 @@ function wiz(){draft=null;scanMsg=null;hpush('w1')}
 function pick(t){draft={type:t,date:today(),cur:hcur,pay:'بطاقة',cat:'أخرى',amount:'',merchant:'',notes:''};scanMsg=null;camOpen=false;hpush('add');const f=$('#f_amount');if(f)f.focus()}
 function viewW1(a){setHead(t_('add'),'');a.innerHTML=`<div class="wz"><button class="e" onclick="pick('e')"><span>🧾</span><b>${t_('exp')}</b></button><button class="i" onclick="pick('i')"><span>💰</span><b>${t_('inc')}</b></button></div>`}
 function newTx(t){draft={type:t,date:today(),cur:hcur,pay:'بطاقة',cat:'أخرى',amount:'',merchant:'',notes:''};scanMsg=null;nav('add')}
-function openCam(){if(!draft)draft={type:'e',date:today(),cur:hcur,pay:'بطاقة',cat:'أخرى',amount:'',merchant:'',notes:''};$('#camIn').value='';$('#camIn').click()}
-function openGal(){if(!draft)draft={type:'e',date:today(),cur:'TRY',pay:'بطاقة',cat:'أخرى',amount:'',merchant:'',notes:''};$('#galIn').value='';$('#galIn').click()}
-$('#camIn').onchange=e=>{if(e.target.files[0]){view='add';render();scan(e.target.files[0])}};
-$('#galIn').onchange=e=>{if(e.target.files[0]){view='add';render();scan(e.target.files[0])}};
+function openCam(){if(view=='add'&&draft)readForm();if(!draft)draft={type:'e',date:today(),cur:hcur,pay:'بطاقة',cat:'أخرى',amount:'',merchant:'',notes:''};saveDraft();$('#camIn').value='';$('#camIn').click()}
+function openGal(){if(view=='add'&&draft)readForm();if(!draft)draft={type:'e',date:today(),cur:'TRY',pay:'بطاقة',cat:'أخرى',amount:'',merchant:'',notes:''};saveDraft();$('#galIn').value='';$('#galIn').click()}
+$('#camIn').onchange=e=>{if(e.target.files[0]){if(view!='add')hpush('add');else render();saveDraft();scan(e.target.files[0])}};
+$('#galIn').onchange=e=>{if(e.target.files[0]){if(view!='add')hpush('add');else render();saveDraft();scan(e.target.files[0])}};
 function setHead(t,s){$('#hi').textContent=t;$('#sub').textContent=s||''}
 function render(){drawNav();const a=$('#app');
  if(view=='w1')viewW1(a);else if(view=='home')home(a);else if(view=='add')addView(a);else if(view=='list')listView(a);else if(view=='rep')repView(a);else if(view=='cat')catView(a);else setView(a)}
@@ -204,7 +219,8 @@ function txRow(t){const [i,bg]=icon(t);return `<div class="tx" onclick="edit('${
 function listView(a){setHead(t_('list'),t_('listSub'));const l=inM(month).sort((x,y)=>y.date.localeCompare(x.date));
  a.innerHTML=monthBar()+`<div class="card">${l.map(txRow).join('')||`<div class="empty">${t_('noTx')}</div>`}</div>`}
 function addView(a){if(!draft)draft={type:'e',date:today(),cur:'TRY',pay:'بطاقة',cat:'أخرى',amount:'',merchant:'',notes:''};const d=draft;setHead(d.id?t_('editTx'):(d.type=='e'?t_('newE'):t_('newI')),'');let cats=Object.keys(d.type=='e'?CATS:ICATS);if(d.cat&&!cats.includes(d.cat))cats.push(d.cat);
- a.innerHTML=`<div class="card">${scanMsg?`<div class="msg ${scanMsg.err?'err':''}">${esc(t_(scanMsg.k,scanMsg.a))}${scanMsg.m?`<small style="display:block;opacity:.65;direction:ltr;margin-top:4px">${esc(scanMsg.m)}</small>`:''}</div>`:''}
+ const sm=scanMsg?scanMsg.prog?`<div class="msg prog"><span class="spin" aria-hidden="true"></span><div class="pt"><span id="scanTxt">${esc(t_(scanMsg.k,scanMsg.a))}</span><small><span id="scanSec">${Math.floor((Date.now()-scanStart)/1000)}s</span><span id="scanMod">${scanMsg.m?' · '+esc(scanMsg.m):''}</span></small></div><button type="button" onclick="cancelScan()">${esc(t_('cancel'))}</button></div>`:`<div class="msg ${scanMsg.err?'err':''}">${esc(t_(scanMsg.k,scanMsg.a))}${scanMsg.k=='draftRest'?` <button type="button" class="dact" onclick="discardDraft()">${esc(t_('discard'))}</button>`:''}${scanMsg.m?`<small style="display:block;opacity:.65;direction:ltr;margin-top:4px">${esc(scanMsg.m)}</small>`:''}</div>`:'';
+ a.innerHTML=`<div class="card">${sm}
  <label>${t_('amount')}</label><div class="amr"><input id="f_amount" type="number" step="0.01" inputmode="decimal" value="${esc(d.amount)}" style="font-size:26px;font-weight:700"><button class="cb" onclick="camMenu()">📷</button></div>
  ${camOpen?`<div class="cam"><button onclick="camOpen=false;openCam()"><span>📷</span>${t_('cam')}</button><button class="g" onclick="camOpen=false;openGal()"><span>🖼️</span>${t_('gal')}</button></div>`:''}
  <label>${d.type=='e'?t_('lblE'):t_('lblI')}</label><select id="f_cat">${cats.map(c=>`<option value="${esc(c)}" ${c==d.cat?'selected':''}>${esc(cn(c))}</option>`).join('')}</select>
@@ -212,43 +228,83 @@ function addView(a){if(!draft)draft={type:'e',date:today(),cur:'TRY',pay:'بطا
  <label>${t_('merchant')}</label><input id="f_merchant" value="${esc(d.merchant)}">
  <label>${t_('pay')}</label><select id="f_pay">${(d.pay&&!PAY.includes(d.pay)?PAY.concat([d.pay]):PAY).map(c=>`<option value="${esc(c)}" ${c==d.pay?'selected':''}>${esc(pn(c))}</option>`).join('')}</select>
  <label>${t_('notes')}</label><input id="f_notes" value="${esc(d.notes)}">${d.link?`<a href="${esc(d.link)}" target="_blank" rel="noopener" style="display:block;margin-top:12px;font-weight:700;color:var(--p)">${t_('receipt')}</a>`:''}
- <button class="pri" onclick="saveTx()">${t_('save')}</button>${d.id?`<button class="sec dng" style="margin-top:10px" onclick="delTx()">${t_('del')}</button>`:''}</div>`}
-function readForm(){if(!$('#f_amount'))return;Object.assign(draft,{amount:$('#f_amount').value,cur:$('#f_cur').value,date:$('#f_date').value,merchant:$('#f_merchant').value,cat:$('#f_cat').value,pay:$('#f_pay').value,notes:$('#f_notes').value})}
+ <button class="pri" onclick="saveTx()">${t_('save')}</button>${d.id?`<button class="sec dng" style="margin-top:10px" onclick="delTx()">${t_('del')}</button>`:''}</div>`;
+ const card=a.firstElementChild;if(card){card.addEventListener('input',readForm);card.addEventListener('change',readForm)}}
+function readForm(){if(!$('#f_amount')||!draft)return;Object.assign(draft,{amount:$('#f_amount').value,cur:$('#f_cur').value,date:$('#f_date').value,merchant:$('#f_merchant').value,cat:$('#f_cat').value,pay:$('#f_pay').value,notes:$('#f_notes').value});saveDraft()}
 function saveTx(){readForm();if(!(+draft.amount>0))return alert(t_('needAmt'));if(!draft.date)return alert(t_('needDate'));
+ cancelScan(true);
  if(draft.id)DB.tx=DB.tx.map(t=>t.id==draft.id?draft:t);else{draft.id=Date.now().toString(36)+Math.random().toString(36).slice(2,5);DB.tx.push(draft)}
- save();enq(draft.id,'upsert',lastImg);lastImg=null;month=draft.date.slice(0,7);hcollapse('home')}
+ save();enq(draft.id,'upsert',lastImg);lastImg=null;month=draft.date.slice(0,7);clearDraft();hcollapse('home')}
 function edit(id){draft={...DB.tx.find(t=>t.id==id)};scanMsg=null;nav('add')}
-function delTx(){if(confirm(t_('confDel'))){const did=draft.id;DB.tx=DB.tx.filter(t=>t.id!=did);const T=tombs();if(!T.includes(did))T.push(did);saveTombs(T);save();enq(did,'delete');enqTomb();draft=null;hreplace('list')}}
-function shrink(file){return new Promise((res,rej)=>{const img=new Image();img.onload=()=>{const s=Math.min(1,1600/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=img.width*s;c.height=img.height*s;c.getContext('2d').drawImage(img,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',.85).split(',')[1])};img.onerror=rej;img.src=URL.createObjectURL(file)})}
+function delTx(){if(confirm(t_('confDel'))){cancelScan(true);const did=draft.id;DB.tx=DB.tx.filter(t=>t.id!=did);const T=tombs();if(!T.includes(did))T.push(did);saveTombs(T);save();enq(did,'delete');enqTomb();draft=null;clearDraft();hreplace('list')}}
+function shrink(file){return new Promise((res,rej)=>{const u=URL.createObjectURL(file);const img=new Image();const done=()=>{try{URL.revokeObjectURL(u)}catch(e){}};
+ img.onload=()=>{done();try{const s=Math.min(1,1600/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=img.width*s;c.height=img.height*s;c.getContext('2d').drawImage(img,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',.85).split(',')[1])}catch(e){rej(Object.assign(new Error('image'),{code:'img'}))}};
+ img.onerror=()=>{done();rej(Object.assign(new Error('image'),{code:'img'}))};img.src=u})}
 const GFALLBACK=['gemini-3.5-flash-lite','gemini-3.8-flash'];
-async function gcall(mo,body){const ac=new AbortController();const to=setTimeout(()=>ac.abort(),18000);
+const SCAN_TO=10000,SCAN_BUDGET=30000;
+let scanCtrl=null,scanTimer=null,scanStart=0,scanSeq=0;
+function stopScanTimer(){if(scanTimer){clearInterval(scanTimer);scanTimer=null}}
+function cancelScan(silent){scanSeq++;stopScanTimer();if(scanCtrl){const c=scanCtrl;scanCtrl=null;try{c.abort()}catch(e){}}
+ if(!silent&&scanMsg&&scanMsg.prog){scanMsg={k:'scanCanceled'};render()}}
+function setScanProg(k,a,m){scanMsg={k,a,m,prog:1};
+ const el=$('#scanTxt'),sm=$('#scanMod'),sc=$('#scanSec');
+ if(el){el.textContent=t_(k,a);if(sm)sm.textContent=m?' · '+m:'';if(sc)sc.textContent=Math.floor((Date.now()-scanStart)/1000)+'s'}
+ else if(view=='add')render()}
+async function gcall(mo,body,ms,sig){const ac=new AbortController();const onAbort=()=>ac.abort();
+ if(sig){if(sig.aborted)throw Object.assign(new Error('canceled'),{code:'cancel'});sig.addEventListener('abort',onAbort,{once:true})}
+ let timedOut=false;const to=setTimeout(()=>{timedOut=true;ac.abort()},ms||SCAN_TO);
  try{const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(mo)+':generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':ST.key},body:body,signal:ac.signal});
- if(!r.ok){let m='';try{m=(await r.json()).error.message}catch(e){}const er=new Error(r.status==429?'#RATE':r.status+' '+m.slice(0,120));er.status=r.status;throw er}
- return await r.json()}catch(e){if(e.name=='AbortError'){const er=new Error('timeout');er.status=0;throw er}throw e}finally{clearTimeout(to)}}
+  if(!r.ok){let m='';try{m=(await r.json()).error.message}catch(e){}const er=new Error(r.status==429?'#RATE':r.status+' '+m.slice(0,120));er.status=r.status;throw er}
+  return await r.json()}
+ catch(e){if(e.name=='AbortError'){if(sig&&sig.aborted)throw Object.assign(new Error('canceled'),{code:'cancel'});if(timedOut)throw Object.assign(new Error('timeout'),{code:'timeout',status:0});throw e}
+  if(e.name=='TypeError')throw Object.assign(new Error(e.message||'network'),{code:'net',status:0});throw e}
+ finally{clearTimeout(to);if(sig)sig.removeEventListener('abort',onAbort)}}
 function gbody(prompt,b64,mo,plain){const g={};if(/^gemma/i.test(mo)){if(!plain)g.thinkingConfig={thinkingLevel:'minimal'}}else{g.responseMimeType='application/json'}
  return JSON.stringify({contents:[{parts:[{text:prompt},{inline_data:{mime_type:'image/jpeg',data:b64}}]}],generationConfig:g})}
 function gtext(j){const c=j&&j.candidates&&j.candidates[0];const p=c&&c.content&&c.content.parts;return p?p.map(x=>x.text||'').join('').trim():''}
 function gjson(t){t=String(t||'').replace(/```[a-zA-Z]*/g,'').trim();const a=t.indexOf('{'),b=t.lastIndexOf('}');if(a>=0&&b>a)t=t.slice(a,b+1);let o=JSON.parse(t);if(Array.isArray(o))o=o[0];return o}
-async function gscan(prompt,b64){const ms=[ST.model].concat(GFALLBACK.filter(x=>x&&x!==ST.model));let le=null;
- for(const mo of ms){const gm=/^gemma/i.test(mo),tries=gm?[false,true]:[false];let next=false;
-  for(const plain of tries){try{const j=await gcall(mo,gbody(prompt,b64,mo,plain)),t=gtext(j);
-    if(!t)throw Object.assign(new Error('empty answer'),{status:0});
+async function gscan(prompt,b64,onStep,sig){const prim=ST.model||PRIMARY;const ms=[prim].concat(GFALLBACK.filter(x=>x&&x!==prim));const deadline=Date.now()+SCAN_BUDGET;let le=null;
+ for(let i=0;i<ms.length;i++){const mo=ms[i];const gm=/^gemma/i.test(mo),tries=gm?[false,true]:[false];let next=false;
+  for(const plain of tries){if(sig&&sig.aborted)throw Object.assign(new Error('canceled'),{code:'cancel'});
+   const rem=deadline-Date.now();if(rem<2000)throw le||Object.assign(new Error('timeout'),{code:'timeout',status:0});
+   if(onStep)onStep(i+1,ms.length,mo,i>0||plain);
+   try{const j=await gcall(mo,gbody(prompt,b64,mo,plain),Math.min(SCAN_TO,rem),sig),t=gtext(j);
+    if(!t)throw Object.assign(new Error('empty answer'),{code:'empty',status:0});
     return {j:j,mo:mo,txt:t}}
-   catch(e){le=e;if(gm&&!plain&&e.status==400)continue;
+   catch(e){if(e.code=='cancel')throw e;le=e;if(gm&&!plain&&e.status==400)continue;
     next=(!e.status||e.status==400||e.status==429||e.status==404||e.status>=500);break}}
   if(!next)throw le}
  throw le}
+function scanErr(e){const s=e&&e.status,c=e&&e.code,m=e&&e.message||'';
+ if(c=='offline')return {k:'errOffline',err:1};
+ if(c=='img')return {k:'errImg',err:1};
+ if(c=='timeout'||m=='timeout')return {k:'errTimeout',err:1};
+ if(c=='empty'||m=='empty answer')return {k:'errEmpty',err:1};
+ if(c=='parse')return {k:'errParse',err:1};
+ if(c=='net')return {k:'errNet',err:1};
+ if(s==401||s==403)return {k:'errKey',m:'HTTP '+s,err:1};
+ if(s==404)return {k:'errModel',m:'HTTP '+s,err:1};
+ if(s==429||m=='#RATE')return {k:'rate',err:1};
+ if(s>=500)return {k:'errBusy',m:'HTTP '+s,err:1};
+ return {k:'readFail',a:{e:m||String(e)},err:1}}
 async function scan(file){
  if(!ST.key){scanMsg={k:'noKey',err:1};render();return}
- scanMsg={k:'reading'};render();
- try{const b64=await shrink(file);lastImg=b64;
- const prompt='Read this receipt/invoice. Return JSON only: {"amount":number total paid,"currency":"TRY"|"USD"|other,"date":"YYYY-MM-DD" or null,"merchant":string,"category":one of '+JSON.stringify(Object.keys(CATS))+',"payment":"cash" if the receipt says NAKIT, "card" if it says KREDI KARTI, else null,"notes":short string}. Use null when unsure. Do not guess numbers.';
- const r=await gscan(prompt,b64);let o=gjson(r.txt);
- readForm();if(+o.amount)draft.amount=o.amount;if(CUR.includes(o.currency))draft.cur=o.currency;
- if(o.merchant)draft.merchant=o.merchant;if(draft.type=='e'&&CATS[o.category])draft.cat=o.category;if(o.notes)draft.notes=o.notes;
- if(o.payment=='cash')draft.pay='نقدي';else if(o.payment=='card')draft.pay='بطاقة';
- scanMsg={k:'readOk',m:r.mo}}catch(e){scanMsg=e.message=='#RATE'?{k:'rate',err:1}:{k:'readFail',a:{e:e.message},err:1}}
- render()}
+ if(navigator.onLine===false){scanMsg={k:'errOffline',err:1};render();return}
+ readForm();cancelScan(true);const seq=scanSeq;const ctrl=new AbortController();scanCtrl=ctrl;scanStart=Date.now();
+ scanMsg={k:'prepImg',prog:1};render();
+ stopScanTimer();scanTimer=setInterval(()=>{const sc=$('#scanSec');if(sc&&scanSeq===seq)sc.textContent=Math.floor((Date.now()-scanStart)/1000)+'s'},1000);
+ try{const b64=await shrink(file);if(seq!==scanSeq)return;lastImg=b64;
+  const prompt='Read this receipt/invoice. Return JSON only: {"amount":number total paid,"currency":"TRY"|"USD"|other,"date":"YYYY-MM-DD" or null,"merchant":string,"category":one of '+JSON.stringify(Object.keys(CATS))+',"payment":"cash" if the receipt says NAKIT, "card" if it says KREDI KARTI, else null,"notes":short string}. Use null when unsure. Do not guess numbers.';
+  const r=await gscan(prompt,b64,(n,tot,mo,retry)=>{if(seq===scanSeq)setScanProg(retry?'retryingN':'readingN',{n,tot},mo)},ctrl.signal);
+  if(seq!==scanSeq)return;
+  let o;try{o=gjson(r.txt)}catch(e){throw Object.assign(new Error('parse'),{code:'parse'})}
+  if(!o||typeof o!=='object')throw Object.assign(new Error('parse'),{code:'parse'});
+  readForm();if(+o.amount)draft.amount=o.amount;if(CUR.includes(o.currency))draft.cur=o.currency;
+  if(o.merchant)draft.merchant=o.merchant;if(draft.type=='e'&&CATS[o.category])draft.cat=o.category;if(o.notes)draft.notes=o.notes;
+  if(o.payment=='cash')draft.pay='نقدي';else if(o.payment=='card')draft.pay='بطاقة';
+  saveDraft();scanMsg={k:'readOk',m:r.mo}}
+ catch(e){if(seq!==scanSeq||e.code=='cancel')return;scanMsg=scanErr(e)}
+ finally{if(seq===scanSeq){stopScanTimer();if(scanCtrl===ctrl)scanCtrl=null;render()}}}
 function openCat(k,c){catSel={cat:k,cur:c};hpush('cat')}
 function catRow(t){const [i,bg]=icon(t);return `<div class="tx" onclick="edit('${t.id}')"><div class="ic" style="background:${bg}">${i}</div><div class="n"><b>${esc(t.merchant||cn(t.cat))}</b><small>${ds(t.date)}${t.pay?' · '+esc(pn(t.pay)):''}${t.notes?' · '+esc(t.notes):''}</small></div><div class="a exp">${SYM[t.cur]}${fmt(t.amount)}</div></div>`}
 function catView(a){const s=catSel||{cat:'أخرى',cur:'TRY'};const [i,bg]=icon({type:'e',cat:s.cat});
@@ -300,6 +356,12 @@ async function pull(){if(!syncOn()||!navigator.onLine)return;
 function doCfg(){const m=location.hash.match(/^#cfg=(.+)$/);if(!m)return false;try{let b=m[1].replace(/-/g,'+').replace(/_/g,'/');b+='='.repeat((4-b.length%4)%4);const o=JSON.parse(decodeURIComponent(escape(atob(b))));ST.sync={u:o.u,t:o.t};saveSt();history.replaceState(null,'',location.pathname);setTimeout(()=>{pull();alert(t_('cfgOk'))},300);return true}catch(e){alert(t_('cfgBad'));return false}}
 window.addEventListener('online',()=>{flush()});
 async function doImport(){const m=location.hash.match(/^#imp=(.+)$/);if(!m)return;try{let b=m[1].replace(/-/g,'+').replace(/_/g,'/');b+='='.repeat((4-b.length%4)%4);const bin=Uint8Array.from(atob(b),c=>c.charCodeAt(0));const ds=new DecompressionStream('deflate-raw');const txt=await new Response(new Blob([bin]).stream().pipeThrough(ds)).text();const arr=JSON.parse(txt);const have=new Set(DB.tx.map(t=>t.id));let n=0,last='';arr.forEach(t=>{if(!have.has(t.id)){DB.tx.push(t);n++}if(t.date>last)last=t.date});save();if(last)month=last.slice(0,7);history.replaceState(null,'',location.pathname);view='home';render();setTimeout(()=>alert(t_('impOk',{n})),300)}catch(e){alert(t_('impBad'))}}
+function restoreDraft(){if(/^#(imp|cfg)=/.test(location.hash))return;
+ const sd=loadDraft();
+ if(!sd){clearDraft();if(history.state&&history.state.v){try{history.replaceState({v:'home',i:0,cat:null,draft:null},'')}catch(e){}}return}
+ draft=sd;const hasData=!!(sd.id||sd.amount||sd.merchant||sd.notes||(sd.cat&&sd.cat!='أخرى')||(sd.pay&&sd.pay!='بطاقة'));scanMsg=hasData?{k:'draftRest'}:null;
+ if(history.state&&history.state.v=='add'&&history.state.i>0){hDepth=history.state.i;view='add';try{history.replaceState(hsnap(),'')}catch(e){}render();scrollTo(0,0)}
+ else{try{history.replaceState({v:'home',i:0,cat:null,draft:null},'')}catch(e){}hpush('add')}}
 if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js');
-applyLang();render();doImport();doCfg();pull();
+applyLang();render();restoreDraft();doImport();doCfg();pull();
 </script></body></html>
