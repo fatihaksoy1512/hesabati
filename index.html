@@ -68,7 +68,7 @@ table tr.lnk{cursor:pointer}table tr.lnk:active td{background:#f1f5f9}
 @keyframes sp{to{transform:rotate(360deg)}}
 </style></head><body>
 <input type="file" id="camIn" accept="image/*" capture="environment" hidden>
-<input type="file" id="galIn" accept="image/*" hidden>
+<input type="file" id="galIn" accept="image/*" multiple hidden>
 <div class="top"><div class="lang" id="lang"></div><h1 id="hi">حساباتي</h1><p id="sub"></p></div>
 <main id="app"></main>
 <nav id="nav"></nav>
@@ -201,13 +201,13 @@ function wiz(){draft=null;scanMsg=null;hpush('w1')}
 function pick(t){draft={type:t,date:today(),cur:hcur,pay:'بطاقة',cat:'أخرى',amount:'',merchant:'',notes:'',book:book(),upd:0};scanMsg=null;camOpen=false;hpush('add');const f=$('#f_amount');if(f)f.focus()}
 function viewW1(a){setHead(t_('add'),'');a.innerHTML=`<div class="wz"><button class="e" onclick="pick('e')"><span>🧾</span><b>${t_('exp')}</b></button><button class="i" onclick="pick('i')"><span>💰</span><b>${t_('inc')}</b></button></div>`}
 function newTx(t){draft={type:t,date:today(),cur:hcur,pay:'بطاقة',cat:'أخرى',amount:'',merchant:'',notes:'',book:book(),upd:0};scanMsg=null;nav('add')}
-function openCam(){if(view=='add'&&draft)readForm();if(!draft)draft={type:'e',date:today(),cur:hcur,pay:'بطاقة',cat:'أخرى',amount:'',merchant:'',notes:'',book:book(),upd:0};saveDraft();$('#camIn').value='';$('#camIn').click()}
-function openGal(){if(view=='add'&&draft)readForm();if(!draft)draft={type:'e',date:today(),cur:'TRY',pay:'بطاقة',cat:'أخرى',amount:'',merchant:'',notes:'',book:book(),upd:0};saveDraft();$('#galIn').value='';$('#galIn').click()}
-$('#camIn').onchange=e=>{if(e.target.files[0]){if(view!='add')hpush('add');else render();saveDraft();scan(e.target.files[0])}};
-$('#galIn').onchange=e=>{if(e.target.files[0]){if(view!='add')hpush('add');else render();saveDraft();scan(e.target.files[0])}};
+function openCam(){if(view=='bat'){$('#camIn').value='';$('#camIn').click();return}if(view=='add'&&draft)readForm();if(!draft)draft={type:'e',date:today(),cur:hcur,pay:'بطاقة',cat:'أخرى',amount:'',merchant:'',notes:'',book:book(),upd:0};saveDraft();$('#camIn').value='';$('#camIn').click()}
+function openGal(){if(view=='bat'){$('#galIn').value='';$('#galIn').click();return}if(view=='add'&&draft)readForm();if(!draft)draft={type:'e',date:today(),cur:'TRY',pay:'بطاقة',cat:'أخرى',amount:'',merchant:'',notes:'',book:book(),upd:0};saveDraft();$('#galIn').value='';$('#galIn').click()}
+$('#camIn').onchange=e=>{const f=e.target.files[0];if(!f)return;if(view=='bat'){scanMany([f]);return}if(view!='add')hpush('add');else render();saveDraft();scan(f)};
+$('#galIn').onchange=e=>{const fs=[...e.target.files];if(!fs.length)return;if(fs.length>1||view=='bat'){scanMany(fs);return}if(view!='add')hpush('add');else render();saveDraft();scan(fs[0])};
 function setHead(t,s){$('#hi').textContent=t;$('#sub').textContent=s||''}
 function render(){drawNav();const a=$('#app');
- if(view=='w1')viewW1(a);else if(view=='home')home(a);else if(view=='add')addView(a);else if(view=='list')listView(a);else if(view=='rep')repView(a);else if(view=='cat')catView(a);else if(view=='itm')itemsView(a);else if(view=='trf')transferView(a);else setView(a)}
+ if(view=='w1')viewW1(a);else if(view=='home')home(a);else if(view=='add')addView(a);else if(view=='list')listView(a);else if(view=='rep')repView(a);else if(view=='cat')catView(a);else if(view=='itm')itemsView(a);else if(view=='bat')batchView(a);else if(view=='trf')transferView(a);else setView(a)}
 function monthBar(){const r=I18[LG()].dir=='rtl';return bookBar()+`<div class="mon"><button onclick="month=mshift(month,-1);render()">${r?'›':'‹'}</button><div>${mname(month)}</div><button onclick="month=mshift(month,1);render()">${r?'‹':'›'}</button></div>`}
 function bookBar(){if(ST.dev=='hh')return '';return `<div class="tabs bk"><button class="${book()=='p'?'on':''}" onclick="setBook('p')">${t_('bkP')}</button><button class="${book()=='h'?'on':''}" onclick="setBook('h')">${t_('bkH')}</button></div>`}
 function curTabs(){return `<div class="tabs">${CUR.map(c=>`<button class="${c==hcur?'on':''}" onclick="hcur='${c}';render()">${t_('curN')[c]}</button>`).join('')}</div>`}
@@ -314,6 +314,15 @@ function scanErr(e){const s=e&&e.status,c=e&&e.code,m=e&&e.message||'';
  if(s==429||m=='#RATE')return {k:'rate',err:1};
  if(s>=500)return {k:'errBusy',m:'HTTP '+s,err:1};
  return {k:'readFail',a:{e:m||String(e)},err:1}}
+async function readReceipt(b64,onStep,sig){
+ const prompt='Read this receipt/invoice. Return JSON only: {"amount":number total paid,"currency":"TRY"|"USD"|other,"date":"YYYY-MM-DD" or null,"merchant":string,"category":one of '+JSON.stringify(bookCats())+',"payment":"cash" if the receipt says NAKIT, "card" if it says KREDI KARTI, else null,"notes":short string,"items":[{"n":"short item name","q":quantity,"p":line total price}]}. Items: only lines printed on the receipt, at most 40, [] if you cannot read them; never guess. Use null when unsure. Do not guess numbers.';
+ const r=await gscan(prompt,b64,onStep,sig);
+ const o=gjsonLoose(r.txt);
+ if(!o||typeof o!=='object')throw Object.assign(new Error('parse'),{code:'parse'});
+ o.__mo=r.mo;return o}
+Object.assign(I18.ar,{batchH:`عدة إيصالات`,batchNote:`اختار كذا صورة أو صوّر كذا فاتورة، كل واحدة تبقى حركة لوحدها. راجع الأرقام وبعدين احفظ الكل.`,saveAll:`حفظ الكل`,remove:`حذف`,dupSkip:`صورة مضافة قبل كده، تم تخطيها`,savedN:`تم حفظ {n} حركة`});
+Object.assign(I18.en,{batchH:`Several receipts`,batchNote:`Pick several photos or take several shots; each becomes its own entry. Check the numbers, then save them all.`,saveAll:`Save all`,remove:`Remove`,dupSkip:`Photo already added, skipped`,savedN:`Saved {n} entries`});
+Object.assign(I18.tr,{batchH:`Birden çok fiş`,batchNote:`Birkaç fotoğraf seçin veya birkaç çekim yapın; her biri ayrı kayıt olur. Rakamları kontrol edip tümünü kaydedin.`,saveAll:`Tümünü kaydet`,remove:`Kaldır`,dupSkip:`Fotoğraf zaten eklendi, atlandı`,savedN:`{n} kayıt eklendi`});
 async function scan(file){
  if(!ST.key){scanMsg={k:'noKey',err:1};render();return}
  if(navigator.onLine===false){scanMsg={k:'errOffline',err:1};render();return}
@@ -321,15 +330,13 @@ async function scan(file){
  scanMsg={k:'prepImg',prog:1};render();
  stopScanTimer();scanTimer=setInterval(()=>{const sc=$('#scanSec');if(sc&&scanSeq===seq)sc.textContent=Math.floor((Date.now()-scanStart)/1000)+'s'},1000);
  try{const b64=await shrink(file);if(seq!==scanSeq)return;lastImg=b64;
-  const prompt='Read this receipt/invoice. Return JSON only: {"amount":number total paid,"currency":"TRY"|"USD"|other,"date":"YYYY-MM-DD" or null,"merchant":string,"category":one of '+JSON.stringify(bookCats())+',"payment":"cash" if the receipt says NAKIT, "card" if it says KREDI KARTI, else null,"notes":short string,"items":[{"n":"short item name","q":quantity,"p":line total price}]}. Items: only lines printed on the receipt, at most 40, [] if you cannot read them; never guess. Use null when unsure. Do not guess numbers.';
-  const r=await gscan(prompt,b64,(n,tot,mo,retry)=>{if(seq===scanSeq)setScanProg(retry?'retryingN':'readingN',{n,tot},mo)},ctrl.signal);
+  const o=await readReceipt(b64,(n,tot,mo,retry)=>{if(seq===scanSeq)setScanProg(retry?'retryingN':'readingN',{n,tot},mo)},ctrl.signal);
   if(seq!==scanSeq)return;
-  let o=gjsonLoose(r.txt);if(!o||typeof o!=='object')throw Object.assign(new Error('parse'),{code:'parse'});
   readForm();if(+o.amount)draft.amount=o.amount;if(CUR.includes(o.currency))draft.cur=o.currency;
   if(o.merchant)draft.merchant=o.merchant;if(draft.type=='e'&&CATS[o.category])draft.cat=o.category;if(o.notes)draft.notes=o.notes;
   if(o.payment=='cash')draft.pay='نقدي';else if(o.payment=='card')draft.pay='بطاقة';
   const it=cleanItems(o.items);if(it.length)draft.items=it;
-  saveDraft();scanMsg={k:'readOk',m:r.mo}}
+  saveDraft();scanMsg={k:'readOk',m:o.__mo}}
  catch(e){if(seq!==scanSeq||e.code=='cancel')return;scanMsg=scanErr(e)}
  finally{if(seq===scanSeq){stopScanTimer();if(scanCtrl===ctrl)scanCtrl=null;render()}}}
 function openCat(k,c){catSel={cat:k,cur:c};hpush('cat')}
@@ -405,6 +412,60 @@ function refresh(){if(view=='add')return;const t=Date.now();if(t-lastRefresh<150
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState=='visible')refresh()});
 setInterval(()=>{if(document.visibilityState=='visible')refresh()},120000);
 applyLang();render();restoreDraft();doImport();doCfg();pullAll();
+let batch=null,batchBusy=false,batchIdx=0,batchTot=0,batchMsg=null;
+const BKEY='hes_seen';
+function fSig(f){return f.name+'|'+f.size+'|'+f.lastModified}
+function hstr(s){let h=2166136261;for(let i=0;i<s.length;i+=53){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return (h>>>0).toString(36)}
+function seenRecently(h){let s=[];try{s=JSON.parse(localStorage.getItem(BKEY)||'[]')}catch(e){}
+ if(s.some(x=>x.h==h&&Date.now()-x.t<18e5))return true;
+ s=s.filter(x=>Date.now()-x.t<18e5).slice(-80);s.push({h,t:Date.now()});
+ try{localStorage.setItem(BKEY,JSON.stringify(s))}catch(e){}
+ return false}
+function bset(i,k,v){if(!batch||!batch[i])return;batch[i][k]=v}
+function bdel(i){if(!batch)return;batch.splice(i,1);render()}
+async function scanMany(files){
+ if(!ST.key){if(view=='bat'){batchMsg={k:'noKey'};render()}else{scanMsg={k:'noKey',err:1};hpush('add');render()}return}
+ if(navigator.onLine===false){alert(t_('errOffline'));return}
+ const list=[...files];if(!list.length)return;
+ if(!batch)batch=[];
+ batchBusy=true;batchTot=list.length;batchIdx=0;
+ if(view!='bat')hpush('bat');else render();
+ const done=new Set();
+ for(const f of list){
+  batchIdx++;
+  if(done.has(fSig(f)))continue;done.add(fSig(f));
+  batchMsg={k:'readingN',a:{n:batchIdx,tot:batchTot}};render();
+  try{
+   const b64=await shrink(f);
+   if(seenRecently(hstr(b64))){batchMsg={k:'dupSkip',a:{n:batchIdx}};render();continue}
+   const o=await readReceipt(b64,null,null);
+   const cat=(o.category&&CATS[o.category])?o.category:'أخرى';
+   batch.push({id:uid(),type:'e',date:today(),cur:(CUR.includes(o.currency)?o.currency:'TRY'),pay:(o.payment=='cash'?'نقدي':'بطاقة'),cat:cat,amount:(+o.amount||''),merchant:(o.merchant||''),notes:(o.notes||''),items:(cleanItems(o.items)||[]),img:b64,book:book(),upd:0});
+  }catch(e){batch.push({id:uid(),type:'e',date:today(),cur:'TRY',pay:'بطاقة',cat:'أخرى',amount:'',merchant:'',notes:'',items:[],img:null,book:book(),upd:0,err:1})}
+  render();
+ }
+ batchBusy=false;batchMsg=null;render();
+}
+function batchView(a){
+ const rows=(batch||[]).map((b,i)=>`<div class="card" style="margin-bottom:10px">
+  <div class="row" style="justify-content:space-between;align-items:center"><b>${i+1}${b.err?' ⚠️':''}</b><button class="sec dng" onclick="bdel(${i})">${t_('remove')}</button></div>
+  <label>${t_('amount')}</label><input type="number" step="0.01" inputmode="decimal" value="${esc(b.amount)}" oninput="bset(${i},'amount',this.value)">
+  <label>${t_('merchant')}</label><input value="${esc(b.merchant)}" oninput="bset(${i},'merchant',this.value)">
+  <label>${t_('lblE')}</label><select onchange="bset(${i},'cat',this.value)">${bookCats(b.book).map(c=>`<option value="${esc(c)}" ${c==b.cat?'selected':''}>${esc(cn(c))}</option>`).join('')}</select>
+  <div class="row"><div><label>${t_('date')}</label><input type="date" value="${b.date}" onchange="bset(${i},'date',this.value)"></div><div><label>${t_('pay')}</label><select onchange="bset(${i},'pay',this.value)">${PAY.map(c=>`<option value="${esc(c)}" ${c==b.pay?'selected':''}>${esc(pn(c))}</option>`).join('')}</select></div></div>
+  ${b.items&&b.items.length?`<div class="note">${b.items.length} ${t_('itmKind')}</div>`:''}
+ </div>`).join('');
+ const msg=batchMsg?`<div class="msg prog"><span class="spin"></span><div class="pt">${esc(t_(batchMsg.k,batchMsg.a||{}))}</div></div>`:'';
+ a.innerHTML=`<div class="card"><h3>${t_('batchH')}</h3><p class="note">${t_('batchNote')}</p>${msg}
+  <div class="row"><button class="sec" onclick="openCam()">📷 ${t_('cam')}</button><button class="sec" onclick="openGal()">🖼️ ${t_('gal')}</button></div>
+  <button class="pri" style="margin-top:12px" onclick="batchSave()">${t_('saveAll')} (${(batch||[]).length})</button></div>`+rows}
+function batchSave(){
+ const list=(batch||[]).filter(b=>+b.amount>0);
+ if(!list.length)return alert(t_('needAmt'));
+ list.forEach(b=>{const t={id:b.id,type:b.type,date:b.date,cur:b.cur,pay:b.pay,cat:b.cat,amount:+b.amount,merchant:b.merchant,notes:b.notes,book:b.book,upd:Date.now()};
+  if(b.items&&b.items.length)t.items=b.items;
+  DB.tx.push(t);save();enq(t.id,'upsert',b.img||null,bookOf(t))});
+ const n=list.length;batch=null;batchMsg=null;month=list[0].date.slice(0,7);alert(t_('savedN',{n:n}));hcollapse('home')}
 function homeH(a){setHead(t_('bkH'),mname(month));
  const l=scope('h'),mStart=month+'-01';
  const sumf=f=>l.filter(f).reduce((x,t)=>x+ +t.amount,0);
