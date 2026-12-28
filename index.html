@@ -128,15 +128,34 @@ curN:{TRY:`Türk lirası ₺`,USD:`ABD doları $`},
 cats:{'طعام وشراب':`Yeme İçme`,'طعام':`Yiyecek`,'بقالة':`Market`,'مواصلات':`Ulaşım`,'بنزين':`Akaryakıt`,'إيجار':`Kira`,'فواتير':`Faturalar`,'صحة':`Sağlık`,'تعليم':`Eğitim`,'ملابس':`Giyim`,'ترفيه':`Eğlence`,'أخرى':`Diğer`,'راتب':`Maaş`,'دخل إضافي':`Ek gelir`,'هدية':`Hediye`},
 pays:{'بطاقة':`Kart`,'نقدي':`Nakit`,'تحويل':`Havale`,'تحويل بنكي':`Banka havalesi`}}
 };
-const CATS={'طعام وشراب':['🍽️','#fef3c7'],'بقالة':['🛒','#dcfce7'],'مواصلات':['🚌','#dbeafe'],'بنزين':['⛽','#fee2e2'],'إيجار':['🏠','#ede9fe'],'فواتير':['💡','#fef9c3'],'صحة':['💊','#fce7f3'],'تعليم':['🎓','#e0f2fe'],'ملابس':['👕','#f3e8ff'],'ترفيه':['🎬','#ffedd5'],'أخرى':['📦','#e2e8f0']};
-const ICATS={'راتب':['💼','#dcfce7'],'دخل إضافي':['💰','#fef9c3'],'هدية':['🎁','#fce7f3'],'أخرى':['📥','#e2e8f0']};
+const EXTRA={
+ar:{bkP:`حسابي`,bkH:`البيت`,bud:`الميزانية`,rem:`المتبقي`,spentM:`مصروف الشهر`,gotM:`استلمت هذا الشهر`,carried:`مرحّل من الشهر السابق`,transfer:`تحويل ميزانية الشهر`,transferAsk:`المبلغ الذي حوّلته لها هذا الشهر؟`,transferOk:`تم تسجيل التحويل: مصروف في حسابك، وميزانية في سجل البيت.`,itemsH:`بنود الشهر`,itemsNone:`لا بنود مسجلة هذا الشهر`,itemsTot:`إجمالي البنود`,noBud:`لم تُسجل ميزانية هذا الشهر`,hhSyncH:`☁️ مزامنة البيت`,hhDev:`جهاز البيت`,hhDevNote:`هذا الجهاز مخصص لسجل البيت فقط.`,hhRem:`بيت`,itmCount:`مرة`},
+en:{bkP:`Mine`,bkH:`Household`,bud:`Budget`,rem:`Remaining`,spentM:`Spent this month`,gotM:`Received this month`,carried:`Carried from last month`,transfer:`Record month transfer`,transferAsk:`Amount you transferred this month?`,transferOk:`Transfer recorded: an expense in your book, a budget in the household book.`,itemsH:`Items this month`,itemsNone:`No items recorded this month`,itemsTot:`Items total`,noBud:`No budget recorded this month`,hhSyncH:`☁️ Household sync`,hhDev:`Household phone`,hhDevNote:`This phone is for the household book only.`,hhRem:`Household`,itmCount:`x`},
+tr:{bkP:`Benim`,bkH:`Ev`,bud:`Bütçe`,rem:`Kalan`,spentM:`Bu ay harcanan`,gotM:`Bu ay alınan`,carried:`Geçen aydan devir`,transfer:`Aylık transferi kaydet`,transferAsk:`Bu ay aktardığınız tutar?`,transferOk:`Transfer kaydedildi: defterinizde gider, ev defterinde bütçe.`,itemsH:`Bu ayın kalemleri`,itemsNone:`Bu ay kalem kaydı yok`,itemsTot:`Kalem toplamı`,noBud:`Bu ay bütçe kaydı yok`,hhSyncH:`☁️ Ev senkronizasyonu`,hhDev:`Ev telefonu`,hhDevNote:`Bu telefon yalnızca ev defteri için.`,hhRem:`Ev`,itmCount:`x`}};
+Object.keys(EXTRA).forEach(l=>Object.assign(I18[l],EXTRA[l]));
+Object.assign(I18.ar,{itmKind:`صنف`,transferNote:`يُسجل مبلغان: مصروف «مصروف البيت» في حسابك، وميزانية في سجل البيت.`});
+Object.assign(I18.en,{itmKind:`items`,transferNote:`Two entries are written: a household expense in your book, and a budget in the household book.`});
+Object.assign(I18.tr,{itmKind:`kalem`,transferNote:`İki kayıt yazılır: defterinizde ev gideri, ev defterinde bütçe.`});
+const CATS={'طعام وشراب':['🍽️','#fef3c7'],'بقالة':['🛒','#dcfce7'],'مواصلات':['🚌','#dbeafe'],'بنزين':['⛽','#fee2e2'],'إيجار':['🏠','#ede9fe'],'فواتير':['💡','#fef9c3'],'صحة':['💊','#fce7f3'],'تعليم':['🎓','#e0f2fe'],'ملابس':['👕','#f3e8ff'],'ترفيه':['🎬','#ffedd5'],'منظفات':['🧴','#e0f7fa'],'مشتريات':['🛍️','#fde68a'],'مصروف البيت':['🏦','#ede9fe'],'أخرى':['📦','#e2e8f0']};
+const P_CATS=['طعام وشراب','بقالة','مواصلات','بنزين','إيجار','فواتير','صحة','تعليم','ملابس','ترفيه','أخرى'];
+const H_CATS=['طعام وشراب','بقالة','منظفات','مشتريات','أخرى'];
+const bookCats=b=>(b||book())=='h'?H_CATS:P_CATS;
+const ICATS={'راتب':['💼','#dcfce7'],'دخل إضافي':['💰','#fef9c3'],'هدية':['🎁','#fce7f3'],'ميزانية البيت':['🏦','#dbeafe'],'أخرى':['📥','#e2e8f0']};
 const COL=['#0f766e','#f59e0b','#6366f1','#e11d48','#0ea5e9','#84cc16','#d946ef','#f97316','#14b8a6','#64748b','#a855f7'];
 const PAY=['بطاقة','نقدي','تحويل'],CUR=['TRY','USD'],SYM={TRY:'₺',USD:'$'};
 const LEG={'طعام':['🍽️','#fef3c7']};
 const $=s=>document.querySelector(s);
 let DB=JSON.parse(localStorage.getItem('hes_db')||'{"tx":[]}');
+if(!Array.isArray(DB.tx))DB.tx=[];
+if(DB.tx.some(t=>!t.book)){DB.tx.forEach(t=>{if(!t.book)t.book='p'});try{localStorage.setItem('hes_db',JSON.stringify(DB))}catch(e){}}
 const PRIMARY='gemma-4-31b-it';
 let ST=JSON.parse(localStorage.getItem('hes_st')||'{"key":"","model":""}');
+const bookOf=t=>(t&&t.book)||'p';
+const book=()=>ST.dev=='hh'?'h':(ST.book=='h'?'h':'p');
+function setBook(b){if(view=='add'&&draft)readForm();ST.book=b;saveSt();month=today().slice(0,7);render();scrollTo(0,0)}
+const targetOf=b=>b=='h'?ST.hh:ST.sync;
+const scope=b=>DB.tx.filter(t=>bookOf(t)===(b||book()));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,5);
 if(!ST.model||ST.model==='gemini-3.5-flash'||ST.model==='gemini-3.6-flash'){ST.model=PRIMARY;try{localStorage.setItem('hes_st',JSON.stringify(ST))}catch(e){}}
 const LG=()=>I18[ST.lang]?ST.lang:'ar';
 const t_=(k,a)=>{let v=I18[LG()][k];if(v==null)v=I18.ar[k];if(typeof v=='string'&&a)for(const x in a)v=v.split('{'+x+'}').join(a[x]);return v};
@@ -156,13 +175,13 @@ const ms3=m=>{const n=I18[LG()].months[m-1];return LG()=='ar'?n.slice(0,4):n.sli
 function mshift(m,d){const [y,mo]=m.split('-').map(Number);const x=new Date(y,mo-1+d,1);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')}
 const mshort=m=>{const [y,mo]=m.split('-').map(Number);return LG()=='ar'?mname(m):ms3(mo)+' '+y};
 const mname=m=>{const [y,mo]=m.split('-').map(Number);return t_('months')[mo-1]+' '+y};
-const inM=m=>DB.tx.filter(t=>t.date.startsWith(m));
+const inM=m=>scope().filter(t=>t.date.startsWith(m));
 const sum=(l,c,ty)=>l.filter(t=>t.cur==c&&t.type==ty).reduce((a,t)=>a+ +t.amount,0);
 function byCat(l,c){const r={};l.filter(t=>t.type=='e'&&t.cur==c).forEach(t=>r[t.cat]=(r[t.cat]||0)+ +t.amount);return Object.entries(r).sort((a,b)=>b[1]-a[1])}
 const DRAFT_KEY='hes_draft';
 function saveDraft(){if(!draft){clearDraft();return}try{localStorage.setItem(DRAFT_KEY,JSON.stringify(draft))}catch(e){}}
 function clearDraft(){try{localStorage.removeItem(DRAFT_KEY)}catch(e){}}
-function loadDraft(){try{const d=JSON.parse(localStorage.getItem(DRAFT_KEY)||'null');if(!d||typeof d!=='object')return null;if(d.id&&!DB.tx.some(t=>t.id==d.id))return null;return d}catch(e){return null}}
+function loadDraft(){try{const d=JSON.parse(localStorage.getItem(DRAFT_KEY)||'null');if(!d||typeof d!=='object')return null;if(d.id&&!DB.tx.some(t=>t.id==d.id))return null;if(d.book&&ST.dev!='hh')ST.book=d.book;return d}catch(e){return null}}
 function discardDraft(){cancelScan(true);draft=null;scanMsg=null;clearDraft();hcollapse('home')}
 let hDepth=0;
 function hsnap(){return {v:view,i:hDepth,cat:catSel?{cat:catSel.cat,cur:catSel.cur}:null,draft:draft?Object.assign({},draft):null}}
@@ -179,21 +198,22 @@ function drawNav(){const it=[['home','🏠',t_('home')],['list','🧾',t_('list'
  $('#nav').innerHTML=it.map(([v,i,l])=>v=='new'?`<button class="fab" onclick="wiz()"><span>${i}</span>${l}</button>`:`<button class="${view==v?'on':''}" onclick="${v=='add'?'':''}nav('${v}')"><span>${i}</span>${l}</button>`).join('')}
 let camOpen=false;function camMenu(){readForm();camOpen=!camOpen;render()}
 function wiz(){draft=null;scanMsg=null;hpush('w1')}
-function pick(t){draft={type:t,date:today(),cur:hcur,pay:'بطاقة',cat:'أخرى',amount:'',merchant:'',notes:''};scanMsg=null;camOpen=false;hpush('add');const f=$('#f_amount');if(f)f.focus()}
+function pick(t){draft={type:t,date:today(),cur:hcur,pay:'بطاقة',cat:'أخرى',amount:'',merchant:'',notes:'',book:book(),upd:0};scanMsg=null;camOpen=false;hpush('add');const f=$('#f_amount');if(f)f.focus()}
 function viewW1(a){setHead(t_('add'),'');a.innerHTML=`<div class="wz"><button class="e" onclick="pick('e')"><span>🧾</span><b>${t_('exp')}</b></button><button class="i" onclick="pick('i')"><span>💰</span><b>${t_('inc')}</b></button></div>`}
-function newTx(t){draft={type:t,date:today(),cur:hcur,pay:'بطاقة',cat:'أخرى',amount:'',merchant:'',notes:''};scanMsg=null;nav('add')}
-function openCam(){if(view=='add'&&draft)readForm();if(!draft)draft={type:'e',date:today(),cur:hcur,pay:'بطاقة',cat:'أخرى',amount:'',merchant:'',notes:''};saveDraft();$('#camIn').value='';$('#camIn').click()}
-function openGal(){if(view=='add'&&draft)readForm();if(!draft)draft={type:'e',date:today(),cur:'TRY',pay:'بطاقة',cat:'أخرى',amount:'',merchant:'',notes:''};saveDraft();$('#galIn').value='';$('#galIn').click()}
+function newTx(t){draft={type:t,date:today(),cur:hcur,pay:'بطاقة',cat:'أخرى',amount:'',merchant:'',notes:'',book:book(),upd:0};scanMsg=null;nav('add')}
+function openCam(){if(view=='add'&&draft)readForm();if(!draft)draft={type:'e',date:today(),cur:hcur,pay:'بطاقة',cat:'أخرى',amount:'',merchant:'',notes:'',book:book(),upd:0};saveDraft();$('#camIn').value='';$('#camIn').click()}
+function openGal(){if(view=='add'&&draft)readForm();if(!draft)draft={type:'e',date:today(),cur:'TRY',pay:'بطاقة',cat:'أخرى',amount:'',merchant:'',notes:'',book:book(),upd:0};saveDraft();$('#galIn').value='';$('#galIn').click()}
 $('#camIn').onchange=e=>{if(e.target.files[0]){if(view!='add')hpush('add');else render();saveDraft();scan(e.target.files[0])}};
 $('#galIn').onchange=e=>{if(e.target.files[0]){if(view!='add')hpush('add');else render();saveDraft();scan(e.target.files[0])}};
 function setHead(t,s){$('#hi').textContent=t;$('#sub').textContent=s||''}
 function render(){drawNav();const a=$('#app');
- if(view=='w1')viewW1(a);else if(view=='home')home(a);else if(view=='add')addView(a);else if(view=='list')listView(a);else if(view=='rep')repView(a);else if(view=='cat')catView(a);else setView(a)}
-function monthBar(){const r=I18[LG()].dir=='rtl';return `<div class="mon"><button onclick="month=mshift(month,-1);render()">${r?'›':'‹'}</button><div>${mname(month)}</div><button onclick="month=mshift(month,1);render()">${r?'‹':'›'}</button></div>`}
+ if(view=='w1')viewW1(a);else if(view=='home')home(a);else if(view=='add')addView(a);else if(view=='list')listView(a);else if(view=='rep')repView(a);else if(view=='cat')catView(a);else if(view=='itm')itemsView(a);else if(view=='trf')transferView(a);else setView(a)}
+function monthBar(){const r=I18[LG()].dir=='rtl';return bookBar()+`<div class="mon"><button onclick="month=mshift(month,-1);render()">${r?'›':'‹'}</button><div>${mname(month)}</div><button onclick="month=mshift(month,1);render()">${r?'‹':'›'}</button></div>`}
+function bookBar(){if(ST.dev=='hh')return '';return `<div class="tabs bk"><button class="${book()=='p'?'on':''}" onclick="setBook('p')">${t_('bkP')}</button><button class="${book()=='h'?'on':''}" onclick="setBook('h')">${t_('bkH')}</button></div>`}
 function curTabs(){return `<div class="tabs">${CUR.map(c=>`<button class="${c==hcur?'on':''}" onclick="hcur='${c}';render()">${t_('curN')[c]}</button>`).join('')}</div>`}
 function donut(d,tot){let a=0,R=52,C=2*Math.PI*R,s='';d.slice(0,6).forEach(([k,v],i)=>{const f=v/tot*C;s+=`<circle r="${R}" cx="65" cy="65" fill="none" stroke="${COL[i]}" stroke-width="20" stroke-dasharray="${f} ${C-f}" stroke-dashoffset="${-a}" transform="rotate(-90 65 65)"/>`;a+=f});
  return `<svg viewBox="0 0 130 130" width="130" height="130"><circle r="${R}" cx="65" cy="65" fill="none" stroke="#e8edf2" stroke-width="20"/>${s}<text x="65" y="62" text-anchor="middle" font-size="11" fill="#64748b">${t_('total')}</text><text x="65" y="80" text-anchor="middle" font-size="14" font-weight="700" fill="#0f172a">${fmt0(tot)}</text></svg>`}
-function home(a){const h=new Date().getHours();setHead(h<12?t_('gm'):h<18?t_('ga'):t_('ge'),t_('sub1'));
+function home(a){if(book()=='h')return homeH(a);const h=new Date().getHours();setHead(h<12?t_('gm'):h<18?t_('ga'):t_('ge'),t_('sub1'));
  const l=inM(month),pl=inM(mshift(month,-1)),c=hcur;const inc=sum(l,c,'i'),exp=sum(l,c,'e'),net=inc-exp,pexp=sum(pl,c,'e');
  const cats=byCat(l,c),tot=cats.reduce((x,y)=>x+y[1],0);
  const [ey,em]=month.split('-').map(Number);const now=today().startsWith(month);const days=now?new Date().getDate():new Date(ey,em,0).getDate();
@@ -214,11 +234,12 @@ function home(a){const h=new Date().getHours();setHead(h<12?t_('gm'):h<18?t_('ga
  if(exp>0)h1+=`<div class="card"><h3>${t_('payMethod')}</h3>${Object.entries(pm).sort((x,y)=>y[1]-x[1]).map(([k,v],i)=>`<div style="margin:8px 0"><div class="row" style="justify-content:space-between;font-size:14px"><span>${esc(pn(k))}</span><span>${fmt(v)}</span></div><div class="bar"><i style="width:${v/exp*100}%;background:${COL[i]}"></i></div></div>`).join('')}</div>`;
  const rec=l.slice().sort((x,y)=>y.date.localeCompare(x.date)||0).slice(0,6);
  h1+=`<div class="card"><h3>${t_('recent')}</h3>${rec.map(txRow).join('')||`<div class="empty">${t_('emptyHome')}</div>`}</div>`;
+const hl=scope('h');if(ST.hh&&hl.length){const hb=hl.filter(t=>t.type=='i').reduce((x,t)=>x+ +t.amount,0)-hl.filter(t=>t.type=='e').reduce((x,t)=>x+ +t.amount,0);h1+=`<div class="card"><h3>${t_('hhRem')}</h3><div class="row" style="justify-content:space-between"><span>${t_('rem')}</span><b>₺${fmt(hb)}</b></div></div>`}
  a.innerHTML=h1}
 function txRow(t){const [i,bg]=icon(t);return `<div class="tx" onclick="edit('${t.id}')"><div class="ic" style="background:${bg}">${i}</div><div class="n"><b>${esc(t.merchant||cn(t.cat))}</b><small>${ds(t.date)} · ${esc(cn(t.cat))} · ${esc(pn(t.pay||''))}${t.link?' · 🧾':''}</small></div><div class="a ${t.type=='i'?'inc':'exp'}">${t.type=='i'?'+':'-'}${SYM[t.cur]}${fmt(t.amount)}</div></div>`}
 function listView(a){setHead(t_('list'),t_('listSub'));const l=inM(month).sort((x,y)=>y.date.localeCompare(x.date));
  a.innerHTML=monthBar()+`<div class="card">${l.map(txRow).join('')||`<div class="empty">${t_('noTx')}</div>`}</div>`}
-function addView(a){if(!draft)draft={type:'e',date:today(),cur:'TRY',pay:'بطاقة',cat:'أخرى',amount:'',merchant:'',notes:''};const d=draft;setHead(d.id?t_('editTx'):(d.type=='e'?t_('newE'):t_('newI')),'');let cats=Object.keys(d.type=='e'?CATS:ICATS);if(d.cat&&!cats.includes(d.cat))cats.push(d.cat);
+function addView(a){if(!draft)draft={type:'e',date:today(),cur:'TRY',pay:'بطاقة',cat:'أخرى',amount:'',merchant:'',notes:'',book:book(),upd:0};const d=draft;const bk=bookOf(d);setHead((d.id?t_('editTx'):(d.type=='e'?t_('newE'):t_('newI')))+(bk=='h'?' · '+t_('bkH'):''),'');let cats=(d.type=='e'?bookCats(bk):Object.keys(ICATS)).slice();if(d.cat&&!cats.includes(d.cat))cats.push(d.cat);
  const sm=scanMsg?scanMsg.prog?`<div class="msg prog"><span class="spin" aria-hidden="true"></span><div class="pt"><span id="scanTxt">${esc(t_(scanMsg.k,scanMsg.a))}</span><small><span id="scanSec">${Math.floor((Date.now()-scanStart)/1000)}s</span><span id="scanMod">${scanMsg.m?' · '+esc(scanMsg.m):''}</span></small></div><button type="button" onclick="cancelScan()">${esc(t_('cancel'))}</button></div>`:`<div class="msg ${scanMsg.err?'err':''}">${esc(t_(scanMsg.k,scanMsg.a))}${scanMsg.k=='draftRest'?` <button type="button" class="dact" onclick="discardDraft()">${esc(t_('discard'))}</button>`:''}${scanMsg.m?`<small style="display:block;opacity:.65;direction:ltr;margin-top:4px">${esc(scanMsg.m)}</small>`:''}</div>`:'';
  a.innerHTML=`<div class="card">${sm}
  <label>${t_('amount')}</label><div class="amr"><input id="f_amount" type="number" step="0.01" inputmode="decimal" value="${esc(d.amount)}" style="font-size:26px;font-weight:700"><button class="cb" onclick="camMenu()">📷</button></div>
@@ -231,12 +252,9 @@ function addView(a){if(!draft)draft={type:'e',date:today(),cur:'TRY',pay:'بطا
  <button class="pri" onclick="saveTx()">${t_('save')}</button>${d.id?`<button class="sec dng" style="margin-top:10px" onclick="delTx()">${t_('del')}</button>`:''}</div>`;
  const card=a.firstElementChild;if(card){card.addEventListener('input',readForm);card.addEventListener('change',readForm)}}
 function readForm(){if(!$('#f_amount')||!draft)return;Object.assign(draft,{amount:$('#f_amount').value,cur:$('#f_cur').value,date:$('#f_date').value,merchant:$('#f_merchant').value,cat:$('#f_cat').value,pay:$('#f_pay').value,notes:$('#f_notes').value});saveDraft()}
-function saveTx(){readForm();if(!(+draft.amount>0))return alert(t_('needAmt'));if(!draft.date)return alert(t_('needDate'));
- cancelScan(true);
- if(draft.id)DB.tx=DB.tx.map(t=>t.id==draft.id?draft:t);else{draft.id=Date.now().toString(36)+Math.random().toString(36).slice(2,5);DB.tx.push(draft)}
- save();enq(draft.id,'upsert',lastImg);lastImg=null;month=draft.date.slice(0,7);clearDraft();hcollapse('home')}
+function saveTx(){readForm();if(!(+draft.amount>0))return alert(t_('needAmt'));if(!draft.date)return alert(t_('needDate'));cancelScan(true);draft.book=draft.book||book();draft.upd=Date.now();if(draft.id)DB.tx=DB.tx.map(t=>t.id==draft.id?draft:t);else{draft.id=uid();DB.tx.push(draft)}save();enq(draft.id,'upsert',lastImg,bookOf(draft));lastImg=null;month=draft.date.slice(0,7);clearDraft();hcollapse('home')}
 function edit(id){draft={...DB.tx.find(t=>t.id==id)};scanMsg=null;nav('add')}
-function delTx(){if(confirm(t_('confDel'))){cancelScan(true);const did=draft.id;DB.tx=DB.tx.filter(t=>t.id!=did);const T=tombs();if(!T.includes(did))T.push(did);saveTombs(T);save();enq(did,'delete');enqTomb();draft=null;clearDraft();hreplace('list')}}
+function delTx(){if(confirm(t_('confDel'))){cancelScan(true);const did=draft.id;const bk=bookOf(draft);DB.tx=DB.tx.filter(t=>t.id!=did);const T=tombs(bk);if(!T.includes(did))T.push(did);saveTombs(bk,T);save();enq(did,'delete',null,bk);enqTomb(bk);draft=null;clearDraft();hreplace('list')}}
 function shrink(file){return new Promise((res,rej)=>{const u=URL.createObjectURL(file);const img=new Image();const done=()=>{try{URL.revokeObjectURL(u)}catch(e){}};
  img.onload=()=>{done();try{const s=Math.min(1,1600/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=img.width*s;c.height=img.height*s;c.getContext('2d').drawImage(img,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',.85).split(',')[1])}catch(e){rej(Object.assign(new Error('image'),{code:'img'}))}};
  img.onerror=()=>{done();rej(Object.assign(new Error('image'),{code:'img'}))};img.src=u})}
@@ -263,6 +281,15 @@ function gbody(prompt,b64,mo,plain){const g={};if(/^gemma/i.test(mo)){if(!plain)
  return JSON.stringify({contents:[{parts:[{text:prompt},{inline_data:{mime_type:'image/jpeg',data:b64}}]}],generationConfig:g})}
 function gtext(j){const c=j&&j.candidates&&j.candidates[0];const p=c&&c.content&&c.content.parts;return p?p.map(x=>x.text||'').join('').trim():''}
 function gjson(t){t=String(t||'').replace(/```[a-zA-Z]*/g,'').trim();const a=t.indexOf('{'),b=t.lastIndexOf('}');if(a>=0&&b>a)t=t.slice(a,b+1);let o=JSON.parse(t);if(Array.isArray(o))o=o[0];return o}
+function gjsonLoose(t){try{return gjson(t)}catch(e){}
+ let s=String(t||'').replace(/```[a-zA-Z]*/g,'').trim();const a=s.indexOf('{');if(a>=0)s=s.slice(a);
+ s=s.replace(/"items"\s*:\s*\[[\s\S]*$/,'"items":[]}');
+ try{return gjson(s)}catch(e){}
+ s=String(t||'').replace(/```[a-zA-Z]*/g,'').trim();const a2=s.indexOf('{');if(a2>=0)s=s.slice(a2);
+ const b=s.lastIndexOf('}');if(b>0)s=s.slice(0,b+1);
+ try{return JSON.parse(s)}catch(e){}
+ return null}
+function cleanItems(v){if(!Array.isArray(v))return[];const out=[];for(const x of v){if(!x||typeof x!=='object')continue;const n=String(x.n||x.name||'').trim();const p=+x.p||+x.price||+x.total||0;const q=+x.q||+x.qty||1;if(!n||!(p>0))continue;out.push({n:n.slice(0,60),q:q>0?q:1,p:Math.round(p*100)/100});if(out.length>=40)break}return out}
 async function gscan(prompt,b64,onStep,sig){const prim=ST.model||PRIMARY;const ms=[prim].concat(GFALLBACK.filter(x=>x&&x!==prim));const deadline=Date.now()+SCAN_BUDGET;let le=null;
  for(let i=0;i<ms.length;i++){const mo=ms[i];const gm=/^gemma/i.test(mo),tries=gm?[false,true]:[false];let next=false;
   for(const plain of tries){if(sig&&sig.aborted)throw Object.assign(new Error('canceled'),{code:'cancel'});
@@ -294,21 +321,21 @@ async function scan(file){
  scanMsg={k:'prepImg',prog:1};render();
  stopScanTimer();scanTimer=setInterval(()=>{const sc=$('#scanSec');if(sc&&scanSeq===seq)sc.textContent=Math.floor((Date.now()-scanStart)/1000)+'s'},1000);
  try{const b64=await shrink(file);if(seq!==scanSeq)return;lastImg=b64;
-  const prompt='Read this receipt/invoice. Return JSON only: {"amount":number total paid,"currency":"TRY"|"USD"|other,"date":"YYYY-MM-DD" or null,"merchant":string,"category":one of '+JSON.stringify(Object.keys(CATS))+',"payment":"cash" if the receipt says NAKIT, "card" if it says KREDI KARTI, else null,"notes":short string}. Use null when unsure. Do not guess numbers.';
+  const prompt='Read this receipt/invoice. Return JSON only: {"amount":number total paid,"currency":"TRY"|"USD"|other,"date":"YYYY-MM-DD" or null,"merchant":string,"category":one of '+JSON.stringify(bookCats())+',"payment":"cash" if the receipt says NAKIT, "card" if it says KREDI KARTI, else null,"notes":short string,"items":[{"n":"short item name","q":quantity,"p":line total price}]}. Items: only lines printed on the receipt, at most 40, [] if you cannot read them; never guess. Use null when unsure. Do not guess numbers.';
   const r=await gscan(prompt,b64,(n,tot,mo,retry)=>{if(seq===scanSeq)setScanProg(retry?'retryingN':'readingN',{n,tot},mo)},ctrl.signal);
   if(seq!==scanSeq)return;
-  let o;try{o=gjson(r.txt)}catch(e){throw Object.assign(new Error('parse'),{code:'parse'})}
-  if(!o||typeof o!=='object')throw Object.assign(new Error('parse'),{code:'parse'});
+  let o=gjsonLoose(r.txt);if(!o||typeof o!=='object')throw Object.assign(new Error('parse'),{code:'parse'});
   readForm();if(+o.amount)draft.amount=o.amount;if(CUR.includes(o.currency))draft.cur=o.currency;
   if(o.merchant)draft.merchant=o.merchant;if(draft.type=='e'&&CATS[o.category])draft.cat=o.category;if(o.notes)draft.notes=o.notes;
   if(o.payment=='cash')draft.pay='نقدي';else if(o.payment=='card')draft.pay='بطاقة';
+  const it=cleanItems(o.items);if(it.length)draft.items=it;
   saveDraft();scanMsg={k:'readOk',m:r.mo}}
  catch(e){if(seq!==scanSeq||e.code=='cancel')return;scanMsg=scanErr(e)}
  finally{if(seq===scanSeq){stopScanTimer();if(scanCtrl===ctrl)scanCtrl=null;render()}}}
 function openCat(k,c){catSel={cat:k,cur:c};hpush('cat')}
 function catRow(t){const [i,bg]=icon(t);return `<div class="tx" onclick="edit('${t.id}')"><div class="ic" style="background:${bg}">${i}</div><div class="n"><b>${esc(t.merchant||cn(t.cat))}</b><small>${ds(t.date)}${t.pay?' · '+esc(pn(t.pay)):''}${t.notes?' · '+esc(t.notes):''}</small></div><div class="a exp">${SYM[t.cur]}${fmt(t.amount)}</div></div>`}
 function catView(a){const s=catSel||{cat:'أخرى',cur:'TRY'};const [i,bg]=icon({type:'e',cat:s.cat});
- const l=DB.tx.filter(t=>t.type=='e'&&t.cat==s.cat&&t.cur==s.cur&&t.date.startsWith(month)).sort((x,y)=>y.date.localeCompare(x.date));
+ const l=scope().filter(t=>t.type=='e'&&t.cat==s.cat&&t.cur==s.cur&&t.date.startsWith(month)).sort((x,y)=>y.date.localeCompare(x.date));
  const tot=l.reduce((x,t)=>x+ +t.amount,0);
  setHead(cn(s.cat),mname(month)+' · '+s.cur);
  a.innerHTML=monthBar()+`<div class="card"><button class="sec" onclick="hback()">${t_('backRep')}</button>
@@ -319,42 +346,52 @@ function repView(a){setHead(t_('rep'),t_('repSub'));const l=inM(month);let h=mon
  h+=`<div class="card"><h3>${c} · ${mname(month)}</h3><table><tr><td>${t_('totInc')}</td><td class="n inc">${fmt(inc)}</td></tr><tr><td>${t_('totExp')}</td><td class="n">${fmt(exp)}</td></tr><tr><td><b>${t_('net')}</b></td><td class="n"><b>${fmt(inc-exp)}</b></td></tr></table>
  ${d.length?`<h3 style="margin-top:16px">${t_('brk')}</h3><table><tr><th>${t_('colCat')}</th><th class="n">${t_('colAmt')}</th><th class="n">%</th></tr>${d.map(([k,v])=>`<tr class="lnk" onclick="openCat('${k}','${c}')"><td>${ic0(k)} ${esc(cn(k))}<span class="chev">›</span></td><td class="n">${fmt(v)}</td><td class="n">${Math.round(v/exp*100)}</td></tr>`).join('')}</table>${hint?`<div class="note" style="margin-top:8px">${hint}</div>`:''}`:''}</div>`});
  if(!l.length)h+=`<div class="card"><div class="empty">${t_('noTx')}</div></div>`;
- const M={};DB.tx.forEach(t=>{const m=t.date.slice(0,7);(M[m]=M[m]||[]).push(t)});
+ const M={};scope().forEach(t=>{const m=t.date.slice(0,7);(M[m]=M[m]||[]).push(t)});
  h+=`<div class="card"><h3>${t_('cmp')}</h3><table><tr><th>${t_('colMonth')}</th><th>${t_('colCur')}</th><th class="n">${t_('colInc')}</th><th class="n">${t_('colExp')}</th><th class="n">${t_('colNet')}</th></tr>${Object.keys(M).sort().reverse().flatMap(m=>CUR.filter(c=>sum(M[m],c,'i')||sum(M[m],c,'e')).map(c=>`<tr><td>${mshort(m)}</td><td>${c}</td><td class="n">${fmt0(sum(M[m],c,'i'))}</td><td class="n">${fmt0(sum(M[m],c,'e'))}</td><td class="n">${fmt0(sum(M[m],c,'i')-sum(M[m],c,'e'))}</td></tr>`)).join('')}</table></div>
- <div class="row noprint"><button class="sec" onclick="csv()">${t_('csvBtn')}</button><button class="sec" onclick="window.print()">${t_('prt')}</button></div>`;a.innerHTML=h}
+ <div class="row noprint"><button class="sec" onclick="hpush('itm')">${t_('itemsH')}</button><button class="sec" onclick="csv()">${t_('csvBtn')}</button><button class="sec" onclick="window.print()">${t_('prt')}</button></div>`;a.innerHTML=h}
 function dl(n,t,ty){const u=URL.createObjectURL(new Blob([t],{type:ty}));const x=document.createElement('a');x.href=u;x.download=n;x.click();setTimeout(()=>URL.revokeObjectURL(u),2000)}
-function csv(){const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';const rows=[t_('csvH')].concat(DB.tx.slice().sort((a,b)=>a.date.localeCompare(b.date)).map(t=>[t.date,t.type=='i'?t_('inc'):t_('exp'),t.amount,t.cur,t.merchant,cn(t.cat),pn(t.pay),t.notes]));dl('hesabati-'+today()+'.csv','\ufeff'+rows.map(r=>r.map(q).join(',')).join('\n'),'text/csv')}
+function csv(){const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';const rows=[t_('csvH')].concat(scope().slice().sort((a,b)=>a.date.localeCompare(b.date)).map(t=>[t.date,t.type=='i'?t_('inc'):t_('exp'),t.amount,t.cur,t.merchant,cn(t.cat),pn(t.pay),t.notes]));dl('hesabati-'+today()+'.csv','\ufeff'+rows.map(r=>r.map(q).join(',')).join('\n'),'text/csv')}
 function setView(a){setHead(t_('set'),t_('setSub'));a.innerHTML=`<div class="card"><h3>${t_('keyH')}</h3><p class="note">${t_('keyNote')}</p><label>${t_('keyL')}</label><input id="k" type="password" value="${esc(ST.key)}"><label>${t_('modelL')}</label><input id="mo" value="${esc(ST.model)}" style="direction:ltr"><button class="pri" onclick="ST.key=$('#k').value.trim();ST.model=$('#mo').value.trim();saveSt();alert(t_('saved'))">${t_('save')}</button></div>
- <div class="card"><h3>${t_('syncH')}</h3><p class="note" id="syn">${esc(syncOn()?(syncMsg?t_(syncMsg.k,syncMsg.a):t_('syncOnT')):t_('syncOff'))}</p>${syncOn()?`<div class="row"><button class="sec" onclick="pull()">${t_('syncNow')}</button><button class="sec dng" onclick="if(confirm(t_('stopC'))){delete ST.sync;saveSt();render()}">${t_('stop')}</button></div>`:''}</div>
+ <div class="card"><h3>${t_('syncH')}</h3><p class="note" id="syn_p">${esc(syncOn('p')?(syncMsg.p?t_(syncMsg.p.k,syncMsg.p.a):t_('syncOnT')):t_('syncOff'))}</p>${syncOn('p')?`<div class="row"><button class="sec" onclick="pull('p')">${t_('syncNow')}</button><button class="sec dng" onclick="if(confirm(t_('stopC'))){delete ST.sync;saveSt();render()}">${t_('stop')}</button></div>`:''}</div>
+ <div class="card"><h3>${t_('hhSyncH')}</h3><p class="note" id="syn_h">${esc(syncOn('h')?(syncMsg.h?t_(syncMsg.h.k,syncMsg.h.a):t_('syncOnT')):t_('syncOff'))}</p>${syncOn('h')?`<div class="row"><button class="sec" onclick="pull('h')">${t_('syncNow')}</button><button class="sec dng" onclick="if(confirm(t_('stopC'))){delete ST.hh;saveSt();render()}">${t_('stop')}</button></div>`:''}${ST.dev=='hh'?`<p class="note">${t_('hhDevNote')}</p>`:''}</div>
  <div class="card"><h3>${t_('bkH')}</h3><p class="note">${t_('bkNote')}</p><div class="row"><button class="sec" onclick="dl('hesabati-backup-'+today()+'.json',JSON.stringify(DB),'application/json')">${t_('bkSave')}</button><button class="sec" onclick="$('#rf').click()">${t_('bkRest')}</button></div><input id="rf" type="file" accept=".json" hidden onchange="restore(this.files[0])"></div>`}
-async function restore(f){if(!f)return;try{const o=JSON.parse(await f.text());if(!Array.isArray(o.tx))throw 0;if(confirm(t_('restC',{n:o.tx.length}))){DB=o;save();alert(t_('done'));hcollapse('home')}}catch(e){alert(t_('badFile'))}}
-let Q=JSON.parse(localStorage.getItem('hes_q')||'[]'),lastImg=null,syncMsg='';
+async function restore(f){if(!f)return;try{const o=JSON.parse(await f.text());if(!Array.isArray(o.tx))throw 0;if(confirm(t_('restC',{n:o.tx.length}))){DB=o;DB.tx.forEach(t=>{if(!t.book)t.book='p'});save();alert(t_('done'));hcollapse('home')}}catch(e){alert(t_('badFile'))}}
+let Q=JSON.parse(localStorage.getItem('hes_q')||'[]'),lastImg=null,syncMsg={};
+Q.forEach(q=>{if(!q.book)q.book='p'});
 function saveQ(){localStorage.setItem('hes_q',JSON.stringify(Q))}
-function enq(id,action,img){Q=Q.filter(q=>!(q.id==id&&q.action==action));Q.push({id,action,img:img||null});saveQ();flush()}
-function syncOn(){return ST.sync&&ST.sync.u&&ST.sync.t}
-function setSync(k,n){syncMsg={k,a:{n}};const e=document.getElementById('syn');if(e)e.textContent=t_(k,{n})}
-async function call(body){const r=await fetch(ST.sync.u,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({token:ST.sync.t},body))});const j=await r.json();if(!j.ok)throw new Error(j.error||'sync');return j}
-let flushing=false;
-async function flush(){if(!syncOn()||flushing||!navigator.onLine)return;flushing=true;
- try{while(Q.length){const q=Q[0];setSync('syncing',Q.length);
-  if(q.action=='delete')await call({action:'delete',id:q.id});else if(q.id!='tombstones'&&tombs().includes(q.id)){/*drop upsert of tombstoned row*/}
-  else{const t=q.id=='tombstones'?{id:'tombstones',date:'2026-01-01',type:'e',amount:0,cur:'TRY',merchant:'(sync)',cat:'أخرى',pay:'',notes:tombs().join('|')}:DB.tx.find(x=>x.id==q.id);if(t){const j=await call({action:'upsert',id:q.id,tx:t,img:q.img,mime:'image/jpeg'});if(j.link&&j.link!=t.link){t.link=j.link;save()}}}
-  Q.shift();saveQ()}
-  setSync('synced')}catch(e){setSync('syncWait',Q.length)}
- flushing=false}
-function tombs(){try{return JSON.parse(localStorage.getItem('hes_tomb')||'[]')}catch(e){return[]}}
-function saveTombs(T){localStorage.setItem('hes_tomb',JSON.stringify(T.slice(-200)))}
-function enqTomb(){Q=Q.filter(q=>q.id!='tombstones');Q.push({id:'tombstones',action:'upsert',img:null});saveQ()}
-async function pull(){if(!syncOn()||!navigator.onLine)return;
- try{const u=ST.sync.u+(ST.sync.u.includes('?')?'&':'?')+'token='+encodeURIComponent(ST.sync.t);const r=await fetch(u);const j=await r.json();if(!j.ok)throw 0;
-  const tr=j.rows.find(t=>t.id=='tombstones');if(tr){const ex=new Set(tombs());String(tr.notes||'').split('|').filter(Boolean).forEach(x=>ex.add(x));saveTombs([...ex])}
-  const del=new Set(tombs()),have=new Set(DB.tx.map(t=>t.id)),rem=new Set(j.rows.map(t=>t.id));let n=0;
-  const before=DB.tx.length;DB.tx=DB.tx.filter(t=>!del.has(t.id)||Q.some(q=>q.id==t.id));if(DB.tx.length!=before)n++;
-  j.rows.forEach(t=>{if(!t.id||t.id=='tombstones'||del.has(t.id))return;const pend=Q.some(q=>q.id==t.id);if(!have.has(t.id)){if(!Q.some(q=>q.id==t.id&&q.action=='delete')){DB.tx.push(t);n++}}else if(!pend){const i=DB.tx.findIndex(x=>x.id==t.id);if(JSON.stringify(DB.tx[i])!==JSON.stringify(t)){DB.tx[i]=t;n++}}});
-  DB.tx.forEach(t=>{if(!rem.has(t.id)&&!del.has(t.id)&&!Q.some(q=>q.id==t.id))Q.push({id:t.id,action:'upsert',img:null})});
-  saveQ();save();if(n)render();await flush();if(!Q.length)setSync('synced')}catch(e){setSync('syncFail')}}
-function doCfg(){const m=location.hash.match(/^#cfg=(.+)$/);if(!m)return false;try{let b=m[1].replace(/-/g,'+').replace(/_/g,'/');b+='='.repeat((4-b.length%4)%4);const o=JSON.parse(decodeURIComponent(escape(atob(b))));ST.sync={u:o.u,t:o.t};saveSt();history.replaceState(null,'',location.pathname);setTimeout(()=>{pull();alert(t_('cfgOk'))},300);return true}catch(e){alert(t_('cfgBad'));return false}}
-window.addEventListener('online',()=>{flush()});
+function enq(id,action,img,bk){bk=bk||'p';Q=Q.filter(q=>!(q.id==id&&q.action==action&&(q.book||'p')==bk));Q.push({id,action,img:img||null,book:bk});saveQ();flush(bk)}
+function syncOn(bk){const t=targetOf(bk||'p');return !!(t&&t.u&&t.t)}
+function setSync(bk,k,a){syncMsg[bk]=a?{k,a}:{k};const e=document.getElementById('syn_'+bk);if(e)e.textContent=t_(k,a||undefined)}
+async function call(bk,body){const t=targetOf(bk);const r=await fetch(t.u,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({token:t.t},body))});const j=await r.json();if(!j.ok)throw new Error(j.error||'sync');return j}
+const flushing={p:false,h:false};
+function wire(bk,t){if(bk=='h')return t;return {id:t.id,date:t.date,type:t.type,amount:t.amount,cur:t.cur,merchant:t.merchant,cat:t.cat,pay:t.pay,notes:t.notes,link:t.link||''}}
+async function flush(bk){bk=bk||'p';if(!syncOn(bk)||flushing[bk]||!navigator.onLine)return;flushing[bk]=true;
+ try{while(true){const q=Q.find(x=>(x.book||'p')==bk);if(!q)break;setSync(bk,'syncing',{n:Q.filter(x=>(x.book||'p')==bk).length});
+  if(q.action=='delete')await call(bk,{action:'delete',id:q.id});
+  else if(q.id!='tombstones'&&tombs(bk).includes(q.id)){}
+  else{const t=q.id=='tombstones'?{id:'tombstones',date:'2026-01-01',type:'e',amount:0,cur:'TRY',merchant:'(sync)',cat:'أخرى',pay:'',notes:tombs(bk).join('|')}:DB.tx.find(x=>x.id==q.id&&bookOf(x)==bk);
+   if(t){const j=await call(bk,{action:'upsert',id:q.id,tx:wire(bk,t),img:q.img,mime:'image/jpeg'});if(j.link&&j.link!=t.link){t.link=j.link;save()}}}
+  Q=Q.filter(x=>x!==q);saveQ()}
+  setSync(bk,'synced')}catch(e){setSync(bk,'syncWait',{n:Q.filter(x=>(x.book||'p')==bk).length})}
+ flushing[bk]=false}
+function tombs(bk){try{return JSON.parse(localStorage.getItem((bk||'p')=='h'?'hes_tomb_h':'hes_tomb')||'[]')}catch(e){return[]}}
+function saveTombs(bk,T){localStorage.setItem((bk||'p')=='h'?'hes_tomb_h':'hes_tomb',JSON.stringify(T.slice(-200)))}
+function enqTomb(bk){bk=bk||'p';Q=Q.filter(q=>!(q.id=='tombstones'&&(q.book||'p')==bk));Q.push({id:'tombstones',action:'upsert',img:null,book:bk});saveQ();flush(bk)}
+function norm(t,bk){const o=Object.assign({},t);o.book=bk;o.amount=+o.amount||0;o.type=o.type=='i'?'i':'e';o.date=String(o.date||'').slice(0,10);o.cur=o.cur||'TRY';o.pay=o.pay||'';o.notes=o.notes||'';o.merchant=o.merchant||'';o.cat=o.cat||'أخرى';if(o.items&&!Array.isArray(o.items))delete o.items;return o}
+async function pull(bk){bk=bk||'p';if(!syncOn(bk)||!navigator.onLine)return;
+ try{const tg=targetOf(bk);const u=tg.u+(tg.u.includes('?')?'&':'?')+'token='+encodeURIComponent(tg.t);const r=await fetch(u);const j=await r.json();if(!j.ok)throw 0;
+  const tr=(j.rows||[]).find(t=>t.id=='tombstones');
+  if(tr){const ex=new Set(tombs(bk));String(tr.notes||'').split('|').filter(Boolean).forEach(x=>ex.add(x));saveTombs(bk,[...ex])}
+  const del=new Set(tombs(bk)),rows=(j.rows||[]).filter(t=>t.id&&t.id!='tombstones'&&!del.has(t.id)).map(t=>norm(t,bk));
+  const have=new Map();scope(bk).forEach(t=>have.set(t.id,t));
+  const rem=new Set(rows.map(t=>t.id));let n=0;
+  const before=DB.tx.length;DB.tx=DB.tx.filter(t=>bookOf(t)!=bk||!del.has(t.id)||Q.some(q=>q.id==t.id&&(q.book||'p')==bk));if(DB.tx.length!=before)n++;
+  rows.forEach(t=>{const cur=have.get(t.id);const pend=Q.some(q=>q.id==t.id&&(q.book||'p')==bk);if(!cur){if(!Q.some(q=>q.id==t.id&&(q.book||'p')==bk&&q.action=='delete')){DB.tx.push(t);n++}}else if(!pend){if((cur.upd||0)>(t.upd||0))return;if(JSON.stringify(cur)!==JSON.stringify(t)){const i=DB.tx.findIndex(x=>x.id==t.id);DB.tx[i]=t;n++}}});
+  scope(bk).forEach(t=>{if(!rem.has(t.id)&&!del.has(t.id)&&!Q.some(q=>q.id==t.id&&(q.book||'p')==bk))Q.push({id:t.id,action:'upsert',img:null,book:bk})});
+  saveQ();save();if(n)render();await flush(bk);if(!Q.filter(q=>(q.book||'p')==bk).length)setSync(bk,'synced')}catch(e){setSync(bk,'syncFail')}}
+async function pullAll(){await pull('p');await pull('h')}
+function doCfg(){const m=location.hash.match(/^#cfg=(.+)$/);if(!m)return false;try{let b=m[1].replace(/-/g,'+').replace(/_/g,'/');b+='='.repeat((4-b.length%4)%4);const o=JSON.parse(decodeURIComponent(escape(atob(b))));if(o.book=='h'){ST.hh={u:o.u,t:o.t};if(o.dev)ST.dev=o.dev;ST.book='h'}else{ST.sync={u:o.u,t:o.t};if(o.dev)ST.dev=o.dev}saveSt();history.replaceState(null,'',location.pathname);setTimeout(()=>{render();pullAll();alert(t_('cfgOk'))},300);return true}catch(e){alert(t_('cfgBad'));return false}}
+window.addEventListener('online',()=>{flush('p');flush('h')});
 async function doImport(){const m=location.hash.match(/^#imp=(.+)$/);if(!m)return;try{let b=m[1].replace(/-/g,'+').replace(/_/g,'/');b+='='.repeat((4-b.length%4)%4);const bin=Uint8Array.from(atob(b),c=>c.charCodeAt(0));const ds=new DecompressionStream('deflate-raw');const txt=await new Response(new Blob([bin]).stream().pipeThrough(ds)).text();const arr=JSON.parse(txt);const have=new Set(DB.tx.map(t=>t.id));let n=0,last='';arr.forEach(t=>{if(!have.has(t.id)){DB.tx.push(t);n++}if(t.date>last)last=t.date});save();if(last)month=last.slice(0,7);history.replaceState(null,'',location.pathname);view='home';render();setTimeout(()=>alert(t_('impOk',{n})),300)}catch(e){alert(t_('impBad'))}}
 function restoreDraft(){if(/^#(imp|cfg)=/.test(location.hash))return;
  const sd=loadDraft();
@@ -363,5 +400,30 @@ function restoreDraft(){if(/^#(imp|cfg)=/.test(location.hash))return;
  if(history.state&&history.state.v=='add'&&history.state.i>0){hDepth=history.state.i;view='add';try{history.replaceState(hsnap(),'')}catch(e){}render();scrollTo(0,0)}
  else{try{history.replaceState({v:'home',i:0,cat:null,draft:null},'')}catch(e){}hpush('add')}}
 if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js');
-applyLang();render();restoreDraft();doImport();doCfg();pull();
+applyLang();render();restoreDraft();doImport();doCfg();pullAll();
+function homeH(a){setHead(t_('bkH'),mname(month));
+ const l=scope('h'),mStart=month+'-01';
+ const sumf=f=>l.filter(f).reduce((x,t)=>x+ +t.amount,0);
+ const bud=sumf(t=>t.type=='i'),sp=sumf(t=>t.type=='e'),rem=bud-sp;
+ const carried=sumf(t=>t.date<mStart&&t.type=='i')-sumf(t=>t.date<mStart&&t.type=='e');
+ const mBud=sumf(t=>t.type=='i'&&t.date.startsWith(month)),mSp=sumf(t=>t.type=='e'&&t.date.startsWith(month));
+ const rec=l.slice().sort((x,y)=>y.date.localeCompare(x.date)).slice(0,8);
+ let h1=monthBar()+`<div class="card hero"><div class="lbl">${t_('rem')}</div><div class="bal">${rem<0?'-':''}₺${fmt(Math.abs(rem))}</div><div class="pill"><div><span>⬇️ ${t_('gotM')}</span><b>${fmt(mBud)}</b></div><div><span>⬆️ ${t_('spentM')}</span><b>${fmt(mSp)}</b></div></div></div>`;
+ h1+=`<div class="acts"><button onclick="pick('e')">➖ ${t_('exp')}</button>${ST.dev=='hh'?'':`<button class="g" onclick="transferAsk()">🏦 ${t_('transfer')}</button>`}</div>`;
+ if(ST.dev!='hh')h1+=`<div class="card"><h3>${t_('bud')}</h3><div class="grid"><div class="st"><span>${t_('carried')}</span><b>${fmt(carried)}</b></div><div class="st"><span>${t_('bud')}</span><b>${fmt(bud)}</b></div><div class="st"><span>${t_('spentM')}</span><b>${fmt(sp)}</b></div><div class="st"><span>${t_('rem')}</span><b>${fmt(rem)}</b></div></div>${bud?'':`<div class="note" style="margin-top:8px">${t_('noBud')}</div>`}</div>`;
+ h1+=`<div class="card"><h3>${t_('recent')}</h3>${rec.map(txRow).join('')||`<div class="empty">${t_('emptyHome')}</div>`}</div>`;
+ a.innerHTML=h1}
+function itemsView(a){setHead(t_('itemsH'),mname(month));const l=inM(month).filter(t=>t.type=='e'&&t.items&&t.items.length);
+ const M={};l.forEach(t=>t.items.forEach(i=>{const k=String(i.n||'').trim()||'—';const e=M[k]||(M[k]={n:k,p:0,c:0});e.p+= +i.p||0;e.c+= +i.q||1}));
+ const rows=Object.values(M).sort((x,y)=>y.p-x.p),tot=rows.reduce((x,r)=>x+r.p,0);
+ a.innerHTML=monthBar()+`<div class="card"><h3>${t_('itemsTot')}</h3><div class="row" style="justify-content:space-between;font-size:18px"><span>${rows.length} ${t_('itmKind')}</span><b>₺${fmt(tot)}</b></div></div>
+ <div class="card">${rows.map(r=>`<div class="tx"><div class="ic" style="background:#e2e8f0">📦</div><div class="n"><b>${esc(r.n)}</b><small>×${r.c}</small></div><div class="a exp">₺${fmt(r.p)}</div></div>`).join('')||`<div class="empty">${t_('itemsNone')}</div>`}</div>`}
+let trAmt='';
+function transferAsk(){trAmt='';hpush('trf')}
+function transferView(a){setHead(t_('transfer'),mname(month));a.innerHTML=`<div class="card"><label>${t_('transferAsk')}</label><input id="f_tamt" type="number" step="0.01" inputmode="decimal" value="${esc(trAmt)}" style="font-size:26px;font-weight:700"><button class="pri" style="margin-top:14px" onclick="transferGo()">${t_('save')}</button><p class="note" style="margin-top:10px">${t_('transferNote')}</p></div>`}
+function transferGo(){const el=$('#f_tamt');const amt=el?parseFloat(el.value):0;if(!(amt>0))return;
+ const d=today(),now=Date.now();
+ const h={id:uid(),book:'h',type:'i',date:d,cur:'TRY',pay:'تحويل',cat:'ميزانية البيت',amount:amt,merchant:t_('transfer'),notes:'',upd:now};
+ const p={id:uid(),book:'p',type:'e',date:d,cur:'TRY',pay:'تحويل',cat:'مصروف البيت',amount:amt,merchant:t_('transfer'),notes:'',upd:now};
+ DB.tx.push(h,p);save();enq(h.id,'upsert',null,'h');enq(p.id,'upsert',null,'p');alert(t_('transferOk'));month=d.slice(0,7);hcollapse('home')}
 </script></body></html>
