@@ -400,6 +400,10 @@ function restoreDraft(){if(/^#(imp|cfg)=/.test(location.hash))return;
  if(history.state&&history.state.v=='add'&&history.state.i>0){hDepth=history.state.i;view='add';try{history.replaceState(hsnap(),'')}catch(e){}render();scrollTo(0,0)}
  else{try{history.replaceState({v:'home',i:0,cat:null,draft:null},'')}catch(e){}hpush('add')}}
 if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js');
+let lastRefresh=0;
+function refresh(){if(view=='add')return;const t=Date.now();if(t-lastRefresh<15000)return;lastRefresh=t;pullAll()}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState=='visible')refresh()});
+setInterval(()=>{if(document.visibilityState=='visible')refresh()},120000);
 applyLang();render();restoreDraft();doImport();doCfg();pullAll();
 function homeH(a){setHead(t_('bkH'),mname(month));
  const l=scope('h'),mStart=month+'-01';
