@@ -361,6 +361,7 @@ function csv(){const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';const rows=[t
 function setView(a){setHead(t_('set'),t_('setSub'));a.innerHTML=`<div class="card"><h3>${t_('keyH')}</h3><p class="note">${t_('keyNote')}</p><label>${t_('keyL')}</label><input id="k" type="password" value="${esc(ST.key)}"><label>${t_('modelL')}</label><input id="mo" value="${esc(ST.model)}" style="direction:ltr"><button class="pri" onclick="ST.key=$('#k').value.trim();ST.model=$('#mo').value.trim();saveSt();alert(t_('saved'))">${t_('save')}</button></div>
  <div class="card"><h3>${t_('syncH')}</h3><p class="note" id="syn_p">${esc(syncOn('p')?(syncMsg.p?t_(syncMsg.p.k,syncMsg.p.a):t_('syncOnT')):t_('syncOff'))}</p>${syncOn('p')?`<div class="row"><button class="sec" onclick="pull('p')">${t_('syncNow')}</button><button class="sec dng" onclick="if(confirm(t_('stopC'))){delete ST.sync;saveSt();render()}">${t_('stop')}</button></div>`:''}</div>
  <div class="card"><h3>${t_('hhSyncH')}</h3><p class="note" id="syn_h">${esc(syncOn('h')?(syncMsg.h?t_(syncMsg.h.k,syncMsg.h.a):t_('syncOnT')):t_('syncOff'))}</p>${syncOn('h')?`<div class="row"><button class="sec" onclick="pull('h')">${t_('syncNow')}</button><button class="sec dng" onclick="if(confirm(t_('stopC'))){delete ST.hh;saveSt();render()}">${t_('stop')}</button></div>`:''}${ST.dev=='hh'?`<p class="note">${t_('hhDevNote')}</p>`:''}</div>
+ <div class="card"><h3>${t_('hhLinkH')}</h3><p class="note">${t_('hhLinkNote')}</p><input id="hhc" style="direction:ltr" placeholder="hh-..."><button class="pri" style="margin-top:10px" onclick="linkHH()">${t_('save')}</button></div>
  <div class="card"><h3>${t_('bkH')}</h3><p class="note">${t_('bkNote')}</p><div class="row"><button class="sec" onclick="dl('hesabati-backup-'+today()+'.json',JSON.stringify(DB),'application/json')">${t_('bkSave')}</button><button class="sec" onclick="$('#rf').click()">${t_('bkRest')}</button></div><input id="rf" type="file" accept=".json" hidden onchange="restore(this.files[0])"></div>`}
 async function restore(f){if(!f)return;try{const o=JSON.parse(await f.text());if(!Array.isArray(o.tx))throw 0;if(confirm(t_('restC',{n:o.tx.length}))){DB=o;DB.tx.forEach(t=>{if(!t.book)t.book='p'});save();alert(t_('done'));hcollapse('home')}}catch(e){alert(t_('badFile'))}}
 let Q=JSON.parse(localStorage.getItem('hes_q')||'[]'),lastImg=null,syncMsg={};
@@ -466,7 +467,16 @@ function batchSave(){
   if(b.items&&b.items.length)t.items=b.items;
   DB.tx.push(t);save();enq(t.id,'upsert',b.img||null,bookOf(t))});
  const n=list.length;batch=null;batchMsg=null;month=list[0].date.slice(0,7);alert(t_('savedN',{n:n}));hcollapse('home')}
-function homeH(a){setHead(t_('bkH'),mname(month));
+Object.assign(I18.ar,{hhNoLink:`سجل البيت مش مربوط على الموبايل ده. افتح الإعدادات والصق رمز البيت مرة واحدة.`,hhLinkH:`ربط سجل البيت`,hhLinkNote:`الصق رمز البيت هنا (أو رابط الإعداد كامل) واضغط حفظ.`,hhLinkGo:`الإعدادات ← ربط سجل البيت`});
+Object.assign(I18.en,{hhNoLink:`The household book is not linked on this phone. Open Settings and paste the household code once.`,hhLinkH:`Link the household book`,hhLinkNote:`Paste the household code here (or the full setup link) and tap Save.`,hhLinkGo:`Settings, then Link the household book`});
+Object.assign(I18.tr,{hhNoLink:`Ev defteri bu telefona bağlı değil. Ayarlar'ı açıp ev kodunu bir kez yapıştırın.`,hhLinkH:`Ev defterini bağla`,hhLinkNote:`Ev kodunu (veya kurulum bağlantısını) buraya yapıştırıp Kaydet'e dokunun.`,hhLinkGo:`Ayarlar, sonra Ev defterini bağla`});
+const HH_URL='https://script.google.com/macros/s/AKfycbwYxsFCBwNBdW1P9WLZamJqkuTVZLvmUaoIQkFvsRiUiMrNwwIbu25BkkbzBpagathbBw/exec';
+function linkHH(){const el=document.getElementById('hhc');let v=(el&&el.value||'').trim();if(!v)return;
+ const m=v.match(/#cfg=(.+)$/);if(m){try{let b=m[1].replace(/-/g,'+').replace(/_/g,'/');b+='='.repeat((4-b.length%4)%4);const o=JSON.parse(decodeURIComponent(escape(atob(b))));if(o&&o.u&&o.t){ST.hh={u:o.u,t:o.t};if(o.dev)ST.dev=o.dev}}catch(e){alert(t_('cfgBad'));return}}
+ else{ST.hh={u:HH_URL,t:v.replace(/\s/g,'')}}
+ ST.book='h';saveSt();alert(t_('cfgOk'));pull('h');render()}
+function hhNoLink(a){a.innerHTML=`<div class="card"><h3>${t_('bkH')}</h3><p class="note">${t_('hhNoLink')}</p><button class="pri" style="margin-top:12px" onclick="hpush('set')">${t_('hhLinkGo')}</button></div>`}
+function homeH(a){if(!syncOn('h')){setHead(t_('bkH'),mname(month));return hhNoLink(a)}setHead(t_('bkH'),mname(month));
  const l=scope('h'),mStart=month+'-01';
  const sumf=f=>l.filter(f).reduce((x,t)=>x+ +t.amount,0);
  const bud=sumf(t=>t.type=='i'),sp=sumf(t=>t.type=='e'),rem=bud-sp;
