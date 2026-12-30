@@ -136,6 +136,9 @@ Object.keys(EXTRA).forEach(l=>Object.assign(I18[l],EXTRA[l]));
 Object.assign(I18.ar,{itmKind:`صنف`,transferNote:`يُسجل مبلغان: مصروف «مصروف البيت» في حسابك، وميزانية في سجل البيت.`});
 Object.assign(I18.en,{itmKind:`items`,transferNote:`Two entries are written: a household expense in your book, and a budget in the household book.`});
 Object.assign(I18.tr,{itmKind:`kalem`,transferNote:`İki kayıt yazılır: defterinizde ev gideri, ev defterinde bütçe.`});
+Object.assign(I18.ar,{savedPartial:`اتحفظ {n}، وفيه {m} محتاج مبلغ. كمّل المبلغ واضغط حفظ الكل تاني.`});
+Object.assign(I18.en,{savedPartial:`Saved {n}; {m} still needs an amount. Fill it in and tap Save all again.`});
+Object.assign(I18.tr,{savedPartial:`{n} kaydedildi; {m} tanesi için tutar gerekli. Tutarı girip tekrar Tümünü kaydet'e dokunun.`});
 const CATS={'طعام وشراب':['🍽️','#fef3c7'],'بقالة':['🛒','#dcfce7'],'مواصلات':['🚌','#dbeafe'],'بنزين':['⛽','#fee2e2'],'إيجار':['🏠','#ede9fe'],'فواتير':['💡','#fef9c3'],'صحة':['💊','#fce7f3'],'تعليم':['🎓','#e0f2fe'],'ملابس':['👕','#f3e8ff'],'ترفيه':['🎬','#ffedd5'],'منظفات':['🧴','#e0f7fa'],'مشتريات':['🛍️','#fde68a'],'مصروف البيت':['🏦','#ede9fe'],'أخرى':['📦','#e2e8f0']};
 const P_CATS=['طعام وشراب','بقالة','مواصلات','بنزين','إيجار','فواتير','صحة','تعليم','ملابس','ترفيه','أخرى'];
 const H_CATS=['طعام وشراب','بقالة','منظفات','مشتريات','أخرى'];
@@ -461,12 +464,14 @@ function batchView(a){
   <div class="row"><button class="sec" onclick="openCam()">📷 ${t_('cam')}</button><button class="sec" onclick="openGal()">🖼️ ${t_('gal')}</button></div>
   <button class="pri" style="margin-top:12px" onclick="batchSave()">${t_('saveAll')} (${(batch||[]).length})</button></div>`+rows}
 function batchSave(){
- const list=(batch||[]).filter(b=>+b.amount>0);
- if(!list.length)return alert(t_('needAmt'));
- list.forEach(b=>{const t={id:b.id,type:b.type,date:b.date,cur:b.cur,pay:b.pay,cat:b.cat,amount:+b.amount,merchant:b.merchant,notes:b.notes,book:b.book,upd:Date.now()};
+ const all=batch||[];
+ const ok=all.filter(b=>+b.amount>0),skip=all.filter(b=>!(+b.amount>0));
+ if(!ok.length)return alert(t_('needAmt'));
+ ok.forEach(b=>{const t={id:b.id,type:b.type,date:b.date,cur:b.cur,pay:b.pay,cat:b.cat,amount:+b.amount,merchant:b.merchant,notes:b.notes,book:b.book,upd:Date.now()};
   if(b.items&&b.items.length)t.items=b.items;
   DB.tx.push(t);save();enq(t.id,'upsert',b.img||null,bookOf(t))});
- const n=list.length;batch=null;batchMsg=null;month=list[0].date.slice(0,7);alert(t_('savedN',{n:n}));hcollapse('home')}
+ if(skip.length){batch=skip;batchMsg=null;alert(t_('savedPartial',{n:ok.length,m:skip.length}));render();return}
+ const n=ok.length;batch=null;batchMsg=null;month=ok[0].date.slice(0,7);alert(t_('savedN',{n:n}));hcollapse('home')}
 Object.assign(I18.ar,{hhNoLink:`سجل البيت مش مربوط على الموبايل ده. افتح الإعدادات والصق رمز البيت مرة واحدة.`,hhLinkH:`ربط سجل البيت`,hhLinkNote:`الصق رمز البيت هنا (أو رابط الإعداد كامل) واضغط حفظ.`,hhLinkGo:`الإعدادات ← ربط سجل البيت`});
 Object.assign(I18.en,{hhNoLink:`The household book is not linked on this phone. Open Settings and paste the household code once.`,hhLinkH:`Link the household book`,hhLinkNote:`Paste the household code here (or the full setup link) and tap Save.`,hhLinkGo:`Settings, then Link the household book`});
 Object.assign(I18.tr,{hhNoLink:`Ev defteri bu telefona bağlı değil. Ayarlar'ı açıp ev kodunu bir kez yapıştırın.`,hhLinkH:`Ev defterini bağla`,hhLinkNote:`Ev kodunu (veya kurulum bağlantısını) buraya yapıştırıp Kaydet'e dokunun.`,hhLinkGo:`Ayarlar, sonra Ev defterini bağla`});
