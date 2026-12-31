@@ -77,7 +77,7 @@ const I18={
 ar:{dir:'rtl',loc:'en-US',app:`حساباتي`,home:`الرئيسية`,list:`السجل`,add:`إضافة`,rep:`التقارير`,set:`الإعدادات`,
 gm:`صباح الخير ☀️`,ga:`أهلاً بك 👋`,ge:`مساء الخير 🌙`,sub1:`نظرة على حساباتك`,
 exp:`مصروف`,inc:`دخل`,newE:`مصروف`,newI:`دخل`,editTx:`تعديل حركة`,netMonth:`صافي الشهر`,income:`الدخل`,expenses:`المصروف`,
-quick:`ملخص سريع`,vsPrev:`مقارنة بالشهر السابق`,avgDay:`متوسط الصرف اليومي`,count:`عدد الحركات`,biggest:`أكبر مصروف`,topCat:`أعلى فئة`,saveRate:`نسبة الادخار`,
+quick:`ملخص سريع`,vsPrev:`مقارنة بالشهر السابق`,avgDay:`متوسط الصرف اليومي`,count:`عدد الحركات`,biggest:`أكبر مصروف`,topCat:`أعلى فئة`,saveRate:`نسبة الادخار`,baytH:`البيت`,baytTop:`حوّلت لحساب البيت`,baytSpent:`صرف البيت الفعلي`,baytLeft:`فاضل في حساب البيت`,baytNoH:`سجل البيت مش مربوط على الجهاز ده.`,
 byCat:`المصروفات حسب الفئة`,total:`الإجمالي`,noExp:`لا توجد مصروفات هذا الشهر`,last6:`آخر 6 أشهر`,legend:`🟢 دخل &nbsp; 🔴 مصروف`,payMethod:`طريقة الدفع`,recent:`آخر الحركات`,emptyHome:`اضغط ＋ لإضافة أول حركة`,
 listSub:`كل الحركات`,noTx:`لا توجد حركات في هذا الشهر`,amount:`المبلغ`,lblE:`البند`,lblI:`الصنف`,cam:`تصوير`,gal:`معرض`,cur:`العملة`,date:`التاريخ`,merchant:`الجهة / البيان`,pay:`الدفع`,notes:`ملاحظات`,
 receipt:`🧾 عرض الإيصال`,save:`حفظ`,del:`حذف الحركة`,needAmt:`اكتب المبلغ`,needDate:`اكتب التاريخ`,confDel:`حذف الحركة؟`,
@@ -94,7 +94,7 @@ cats:{},pays:{}},
 en:{dir:'ltr',loc:'en-US',app:`My Accounts`,home:`Home`,list:`Transactions`,add:`Add`,rep:`Reports`,set:`Settings`,
 gm:`Good morning ☀️`,ga:`Good afternoon 👋`,ge:`Good evening 🌙`,sub1:`Your accounts at a glance`,
 exp:`Expense`,inc:`Income`,newE:`New expense`,newI:`New income`,editTx:`Edit transaction`,netMonth:`Net for the month`,income:`Income`,expenses:`Expenses`,
-quick:`Quick summary`,vsPrev:`vs. previous month`,avgDay:`Average daily spending`,count:`Transactions`,biggest:`Largest expense`,topCat:`Top category`,saveRate:`Savings rate`,
+quick:`Quick summary`,vsPrev:`vs. previous month`,avgDay:`Average daily spending`,count:`Transactions`,biggest:`Largest expense`,topCat:`Top category`,saveRate:`Savings rate`,baytH:`Household`,baytTop:`Moved to the household account`,baytSpent:`Household actually spent`,baytLeft:`Left in the household account`,baytNoH:`The household book is not linked on this device.`,
 byCat:`Expenses by category`,total:`Total`,noExp:`No expenses this month`,last6:`Last 6 months`,legend:`🟢 Income &nbsp; 🔴 Expense`,payMethod:`Payment method`,recent:`Recent transactions`,emptyHome:`Tap ＋ to add your first transaction`,
 listSub:`All transactions`,noTx:`No transactions this month`,amount:`Amount`,lblE:`Category`,lblI:`Category`,cam:`Take photo`,gal:`Gallery`,cur:`Currency`,date:`Date`,merchant:`Merchant / Description`,pay:`Payment`,notes:`Notes`,
 receipt:`🧾 View receipt`,save:`Save`,del:`Delete transaction`,needAmt:`Enter the amount`,needDate:`Enter the date`,confDel:`Delete this transaction?`,
@@ -107,12 +107,12 @@ syncH:`☁️ Google Sheets sync`,syncOff:`Not enabled. Open the setup link you 
 bkH:`💾 Backup`,bkNote:`Your data is stored on this device. If you clear the browser data it is lost unless sync is on, so back up regularly.`,bkSave:`Save backup`,bkRest:`Restore backup`,restC:`This will replace the current data ({n} transactions). Continue?`,done:`Done`,badFile:`Invalid file`,impOk:`Imported {n} transactions`,impBad:`Invalid import link`,
 months:['January','February','March','April','May','June','July','August','September','October','November','December'],
 curN:{TRY:`Turkish lira ₺`,USD:`US dollar $`},
-cats:{'طعام وشراب':`Food & Drink`,'طعام':`Food`,'بقالة':`Groceries`,'مواصلات':`Transport`,'بنزين':`Fuel`,'إيجار':`Rent`,'فواتير':`Bills`,'صحة':`Health`,'تعليم':`Education`,'ملابس':`Clothing`,'ترفيه':`Entertainment`,'أخرى':`Other`,'راتب':`Salary`,'دخل إضافي':`Extra income`,'هدية':`Gift`},
+cats:{'طعام وشراب':`Food & Drink`,'طعام':`Food`,'بقالة':`Groceries`,'مواصلات':`Transport`,'بنزين':`Fuel`,'إيجار':`Rent`,'فواتير':`Bills`,'صحة':`Health`,'تعليم':`Education`,'ملابس':`Clothing`,'ترفيه':`Entertainment`,'البيت':`Household`,'أخرى':`Other`,'راتب':`Salary`,'دخل إضافي':`Extra income`,'هدية':`Gift`},
 pays:{'بطاقة':`Card`,'نقدي':`Cash`,'تحويل':`Transfer`,'تحويل بنكي':`Bank transfer`}},
 tr:{dir:'ltr',loc:'tr-TR',app:`Hesaplarım`,home:`Ana Sayfa`,list:`İşlemler`,add:`Ekle`,rep:`Raporlar`,set:`Ayarlar`,
 gm:`Günaydın ☀️`,ga:`İyi günler 👋`,ge:`İyi akşamlar 🌙`,sub1:`Hesaplarınıza genel bakış`,
 exp:`Gider`,inc:`Gelir`,newE:`Yeni gider`,newI:`Yeni gelir`,editTx:`İşlemi düzenle`,netMonth:`Aylık net`,income:`Gelir`,expenses:`Gider`,
-quick:`Hızlı özet`,vsPrev:`Önceki aya göre`,avgDay:`Günlük ortalama gider`,count:`İşlem sayısı`,biggest:`En büyük gider`,topCat:`En yüksek kategori`,saveRate:`Tasarruf oranı`,
+quick:`Hızlı özet`,vsPrev:`Önceki aya göre`,avgDay:`Günlük ortalama gider`,count:`İşlem sayısı`,biggest:`En büyük gider`,topCat:`En yüksek kategori`,saveRate:`Tasarruf oranı`,baytH:`Ev`,baytTop:`Ev hesabına aktarılan`,baytSpent:`Evde fiilen harcanan`,baytLeft:`Ev hesabında kalan`,baytNoH:`Ev defteri bu cihazda bağlı değil.`,
 byCat:`Kategoriye göre giderler`,total:`Toplam`,noExp:`Bu ay gider yok`,last6:`Son 6 ay`,legend:`🟢 Gelir &nbsp; 🔴 Gider`,payMethod:`Ödeme yöntemi`,recent:`Son işlemler`,emptyHome:`İlk işleminizi eklemek için ＋ simgesine dokunun`,
 listSub:`Tüm işlemler`,noTx:`Bu ay işlem yok`,amount:`Tutar`,lblE:`Kategori`,lblI:`Kategori`,cam:`Fotoğraf çek`,gal:`Galeri`,cur:`Para birimi`,date:`Tarih`,merchant:`İşyeri / Açıklama`,pay:`Ödeme`,notes:`Notlar`,
 receipt:`🧾 Fişi görüntüle`,save:`Kaydet`,del:`İşlemi sil`,needAmt:`Tutarı girin`,needDate:`Tarihi girin`,confDel:`Bu işlem silinsin mi?`,
@@ -125,7 +125,7 @@ syncH:`☁️ Google E-Tablolar senkronizasyonu`,syncOff:`Etkin değil. Size gö
 bkH:`💾 Yedekleme`,bkNote:`Verileriniz bu cihazda saklanır. Tarayıcı verilerini silerseniz, senkronizasyon açık değilse kaybolur; düzenli olarak yedek alın.`,bkSave:`Yedeği kaydet`,bkRest:`Yedeği geri yükle`,restC:`Bu işlem mevcut verilerin yerine geçecek ({n} işlem). Devam edilsin mi?`,done:`Tamam`,badFile:`Geçersiz dosya`,impOk:`{n} işlem içe aktarıldı`,impBad:`İçe aktarma bağlantısı geçersiz`,
 months:['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'],
 curN:{TRY:`Türk lirası ₺`,USD:`ABD doları $`},
-cats:{'طعام وشراب':`Yeme İçme`,'طعام':`Yiyecek`,'بقالة':`Market`,'مواصلات':`Ulaşım`,'بنزين':`Akaryakıt`,'إيجار':`Kira`,'فواتير':`Faturalar`,'صحة':`Sağlık`,'تعليم':`Eğitim`,'ملابس':`Giyim`,'ترفيه':`Eğlence`,'أخرى':`Diğer`,'راتب':`Maaş`,'دخل إضافي':`Ek gelir`,'هدية':`Hediye`},
+cats:{'طعام وشراب':`Yeme İçme`,'طعام':`Yiyecek`,'بقالة':`Market`,'مواصلات':`Ulaşım`,'بنزين':`Akaryakıt`,'إيجار':`Kira`,'فواتير':`Faturalar`,'صحة':`Sağlık`,'تعليم':`Eğitim`,'ملابس':`Giyim`,'ترفيه':`Eğlence`,'البيت':`Ev`,'أخرى':`Diğer`,'راتب':`Maaş`,'دخل إضافي':`Ek gelir`,'هدية':`Hediye`},
 pays:{'بطاقة':`Kart`,'نقدي':`Nakit`,'تحويل':`Havale`,'تحويل بنكي':`Banka havalesi`}}
 };
 const EXTRA={
@@ -139,8 +139,8 @@ Object.assign(I18.tr,{itmKind:`kalem`,transferNote:`İki kayıt yazılır: defte
 Object.assign(I18.ar,{savedPartial:`اتحفظ {n}، وفيه {m} محتاج مبلغ. كمّل المبلغ واضغط حفظ الكل تاني.`});
 Object.assign(I18.en,{savedPartial:`Saved {n}; {m} still needs an amount. Fill it in and tap Save all again.`});
 Object.assign(I18.tr,{savedPartial:`{n} kaydedildi; {m} tanesi için tutar gerekli. Tutarı girip tekrar Tümünü kaydet'e dokunun.`});
-const CATS={'طعام وشراب':['🍽️','#fef3c7'],'بقالة':['🛒','#dcfce7'],'مواصلات':['🚌','#dbeafe'],'بنزين':['⛽','#fee2e2'],'إيجار':['🏠','#ede9fe'],'فواتير':['💡','#fef9c3'],'صحة':['💊','#fce7f3'],'تعليم':['🎓','#e0f2fe'],'ملابس':['👕','#f3e8ff'],'ترفيه':['🎬','#ffedd5'],'منظفات':['🧴','#e0f7fa'],'مشتريات':['🛍️','#fde68a'],'مصروف البيت':['🏦','#ede9fe'],'أخرى':['📦','#e2e8f0']};
-const P_CATS=['طعام وشراب','بقالة','مواصلات','بنزين','إيجار','فواتير','صحة','تعليم','ملابس','ترفيه','أخرى'];
+const CATS={'طعام وشراب':['🍽️','#fef3c7'],'بقالة':['🛒','#dcfce7'],'مواصلات':['🚌','#dbeafe'],'بنزين':['⛽','#fee2e2'],'إيجار':['🏠','#ede9fe'],'فواتير':['💡','#fef9c3'],'صحة':['💊','#fce7f3'],'تعليم':['🎓','#e0f2fe'],'ملابس':['👕','#f3e8ff'],'ترفيه':['🎬','#ffedd5'],'منظفات':['🧴','#e0f7fa'],'مشتريات':['🛍️','#fde68a'],'البيت':['🏦','#ede9fe'],'مصروف البيت':['🏦','#ede9fe'],'أخرى':['📦','#e2e8f0']};
+const P_CATS=['طعام وشراب','بقالة','مواصلات','بنزين','إيجار','فواتير','صحة','تعليم','ملابس','ترفيه','البيت','أخرى'];
 const H_CATS=['طعام وشراب','بقالة','منظفات','مشتريات','أخرى'];
 const bookCats=b=>(b||book())=='h'?H_CATS:P_CATS;
 const ICATS={'راتب':['💼','#dcfce7'],'دخل إضافي':['💰','#fef9c3'],'هدية':['🎁','#fce7f3'],'ميزانية البيت':['🏦','#dbeafe'],'أخرى':['📥','#e2e8f0']};
@@ -351,10 +351,13 @@ function catView(a){const s=catSel||{cat:'أخرى',cur:'TRY'};const [i,bg]=icon
  a.innerHTML=monthBar()+`<div class="card"><button class="sec" onclick="hback()">${t_('backRep')}</button>
  <div class="cathead" style="margin-top:14px"><div class="ic" style="background:${bg}">${i}</div><div><b>${esc(cn(s.cat))}</b><div class="note">${t_('count')}: ${l.length}</div></div><div class="tot">${SYM[s.cur]}${fmt(tot)}</div></div></div>
  <div class="card"><h3>${t_('catTitle')}</h3>${l.map(catRow).join('')||`<div class="empty">${t_('noCat')}</div>`}</div>`}
+function baytCard(l,c){const top=l.filter(t=>t.type=='e'&&t.cur==c&&t.cat=='البيت').reduce((x,t)=>x+ +t.amount,0);if(!top)return '';
+ const hl=scope('h').filter(t=>t.cur==c&&t.date.startsWith(month)),hsp=hl.filter(t=>t.type=='e').reduce((x,t)=>x+ +t.amount,0),hin=hl.filter(t=>t.type=='i').reduce((x,t)=>x+ +t.amount,0);
+ return `<h3 style="margin-top:16px">${t_('baytH')}</h3><table><tr><td>${t_('baytTop')}</td><td class="n">${fmt(top)}</td></tr>${hl.length?`<tr><td>${t_('baytSpent')}</td><td class="n">${fmt(hsp)}</td></tr><tr><td><b>${t_('baytLeft')}</b></td><td class="n"><b>${fmt(hin-hsp)}</b></td></tr>`:`<tr><td colspan="2" class="note">${t_('baytNoH')}</td></tr>`}</table>`}
 function repView(a){setHead(t_('rep'),t_('repSub'));const l=inM(month);let h=monthBar(),hintDone=false;
  CUR.forEach(c=>{const inc=sum(l,c,'i'),exp=sum(l,c,'e');if(!inc&&!exp)return;const d=byCat(l,c);const hint=d.length&&!hintDone?(hintDone=true,t_('tapCat')):'';
  h+=`<div class="card"><h3>${c} · ${mname(month)}</h3><table><tr><td>${t_('totInc')}</td><td class="n inc">${fmt(inc)}</td></tr><tr><td>${t_('totExp')}</td><td class="n">${fmt(exp)}</td></tr><tr><td><b>${t_('net')}</b></td><td class="n"><b>${fmt(inc-exp)}</b></td></tr></table>
- ${d.length?`<h3 style="margin-top:16px">${t_('brk')}</h3><table><tr><th>${t_('colCat')}</th><th class="n">${t_('colAmt')}</th><th class="n">%</th></tr>${d.map(([k,v])=>`<tr class="lnk" onclick="openCat('${k}','${c}')"><td>${ic0(k)} ${esc(cn(k))}<span class="chev">›</span></td><td class="n">${fmt(v)}</td><td class="n">${Math.round(v/exp*100)}</td></tr>`).join('')}</table>${hint?`<div class="note" style="margin-top:8px">${hint}</div>`:''}`:''}</div>`});
+ ${d.length?`<h3 style="margin-top:16px">${t_('brk')}</h3><table><tr><th>${t_('colCat')}</th><th class="n">${t_('colAmt')}</th><th class="n">%</th></tr>${d.map(([k,v])=>`<tr class="lnk" onclick="openCat('${k}','${c}')"><td>${ic0(k)} ${esc(cn(k))}<span class="chev">›</span></td><td class="n">${fmt(v)}</td><td class="n">${Math.round(v/exp*100)}</td></tr>`).join('')}</table>${hint?`<div class="note" style="margin-top:8px">${hint}</div>`:''}`:''}${baytCard(l,c)}</div>`});
  if(!l.length)h+=`<div class="card"><div class="empty">${t_('noTx')}</div></div>`;
  const M={};scope().forEach(t=>{const m=t.date.slice(0,7);(M[m]=M[m]||[]).push(t)});
  h+=`<div class="card"><h3>${t_('cmp')}</h3><table><tr><th>${t_('colMonth')}</th><th>${t_('colCur')}</th><th class="n">${t_('colInc')}</th><th class="n">${t_('colExp')}</th><th class="n">${t_('colNet')}</th></tr>${Object.keys(M).sort().reverse().flatMap(m=>CUR.filter(c=>sum(M[m],c,'i')||sum(M[m],c,'e')).map(c=>`<tr><td>${mshort(m)}</td><td>${c}</td><td class="n">${fmt0(sum(M[m],c,'i'))}</td><td class="n">${fmt0(sum(M[m],c,'e'))}</td><td class="n">${fmt0(sum(M[m],c,'i')-sum(M[m],c,'e'))}</td></tr>`)).join('')}</table></div>
@@ -504,6 +507,6 @@ function transferView(a){setHead(t_('transfer'),mname(month));a.innerHTML=`<div 
 function transferGo(){const el=$('#f_tamt');const amt=el?parseFloat(el.value):0;if(!(amt>0))return;
  const d=today(),now=Date.now();
  const h={id:uid(),book:'h',type:'i',date:d,cur:'TRY',pay:'تحويل',cat:'ميزانية البيت',amount:amt,merchant:t_('transfer'),notes:'',upd:now};
- const p={id:uid(),book:'p',type:'e',date:d,cur:'TRY',pay:'تحويل',cat:'مصروف البيت',amount:amt,merchant:t_('transfer'),notes:'',upd:now};
+ const p={id:uid(),book:'p',type:'e',date:d,cur:'TRY',pay:'تحويل',cat:'البيت',amount:amt,merchant:t_('transfer'),notes:'',upd:now};
  DB.tx.push(h,p);save();enq(h.id,'upsert',null,'h');enq(p.id,'upsert',null,'p');alert(t_('transferOk'));month=d.slice(0,7);hcollapse('home')}
 </script></body></html>
